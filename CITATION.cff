@@ -7,6 +7,8 @@ authors:
     given-names: Mustafa
     affiliation: Independent Researcher
     orcid: "https://orcid.org/0009-0006-7874-8328"
+repository-code: "https://github.com/mustafa-sec/wonm-v3"
+doi: "10.5281/zenodo.25114514"
 version: "2.1.1"
 date-released: "2026-12-12"
 license: Apache-2.0

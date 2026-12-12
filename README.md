@@ -1,7 +1,10 @@
 # Continual Low-Rank Adaptation with Orthogonal Displacement Projection and Diagonal Importance Regularization (WONM v3)
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25114514.svg)](https://doi.org/10.5281/zenodo.25114514)
+
 **Author:** Mustafa Ahmed (Independent Researcher, ORCID: `0009-0006-7874-8328`)  
 **Release:** `v2.1.1` (`2026-12-12`)  
+**Zenodo Record (`v2.1.1`):** [`10.5281/zenodo.25114514`](https://doi.org/10.5281/zenodo.25114514) (All versions: [`10.5281/zenodo.25114513`](https://doi.org/10.5281/zenodo.25114513))  
 **Audited Measurement Receipts:** `105` (`105` distinct SHA-256 digests, `85/105` case-digest pairs populated, `release_complete=True`)
 
 ## Overview
@@ -67,6 +70,21 @@ diff -u paper/paper1_verification_manifest.json /tmp/wonm_rebuild/paper1_verific
 ### 4. Replay Lean 4.36.0 Kernel Proofs (Requires Preinstalled Lean 4.36.0 via elan)
 ```bash
 (cd lean/moonshot1_theory && ./verify_lean.sh --clean)
+```
+
+## Citation
+
+```bibtex
+@misc{ahmed2026wonmv3,
+  title={Continual Low-Rank Adaptation with Orthogonal Displacement Projection and Diagonal Importance Regularization},
+  author={Ahmed, Mustafa},
+  year={2026},
+  month={dec},
+  publisher={Zenodo},
+  version={2.1.1},
+  doi={10.5281/zenodo.25114514},
+  url={https://doi.org/10.5281/zenodo.25114514}
+}
 ```
 
 ## License
