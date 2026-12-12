@@ -1,0 +1,285 @@
+\documentclass[11pt,twocolumn]{article}
+
+\usepackage[margin=0.75in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{microtype}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage{natbib}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=blue!60!black,
+  urlcolor=blue!60!black
+}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newtheorem{remark}{Remark}
+
+\title{\textbf{Continual Low-Rank Adaptation with Orthogonal Displacement Projection and Diagonal Importance Regularization}}
+
+\author{
+  Mustafa Ahmed\\
+  Independent Researcher\\
+  \texttt{ORCID: 0009-0006-7874-8328}
+}
+
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We test whether keeping projected displacements small inside Low-Rank Adaptation (LoRA) factors predicts capability retention after continual fine-tuning, and we measure the resulting retention-adaptation trade-off. In standalone \texttt{Init}-only Lean~4.36.0 ($602$ declarations, $383$ kernel theorems, $138$ source theorems, $0$ \texttt{sorry}, verified by \texttt{leanchecker}), we formalize exact rational multi-round orthogonal-complement projection and Frobenius contraction for additive matrix updates under orthogonal-basis and subspace-inclusion assumptions. By explicit $2\times 2$ counterexample, exact per-factor right-projection ($U Q_A = 0, V Q_B = 0$) leaves a first-order cross-term $V A_0 Q_A$ in the LoRA product $(BA - B_0 A_0)Q_A$ unless $\mathrm{im}(A_0 Q_A) \subseteq \mathrm{span}(Q_B)$. Across $105$ SHA-256 checksummed GPU evaluation receipts spanning \textsc{Qwen} and \textsc{Meta Llama-3.1} checkpoints, internal projection alone (\texttt{arm4g}) achieves factor residuals near $1.9\times 10^{-8}$ on \texttt{R1-Llama-8B} while HumanEval-164 falls from $61.59\%$ to $50.61\%$ (NF4) and $68.90\%$ to $51.83\%$ (BF16). Pairing projection with diagonal importance damping and anchoring (\textsc{WONM v3}, unclamped \texttt{arm4d}) gains $+14.63\,\text{pp}$ over \texttt{arm4g} in NF4 ($p=1.82\times 10^{-4}$) and $+13.41\,\text{pp}$ in BF16 ($p=3.13\times 10^{-4}$), and across three NF4 seeds improves HumanEval by $+13.01\pm 1.27\,\text{pp}$ over naive adaptation (task-level $p=3.97\times 10^{-5}$; OSS-53 Macro NLL $-0.0852$, micro accuracy $-0.44\,\text{pp}$). Enabling consolidation caps on a shared trained state (\texttt{4e - 4d}) lowers Macro NLL by $-0.1109$ at a cost of $-3.66\pm 3.05\,\text{pp}$ HumanEval ($p=0.0420$). Elsewhere, outcomes are mixed: four-arm interactions are non-significant (negative on \texttt{Qwen3-8B}), strong importance ties \texttt{4d} on four-model HumanEval and leads OSS-53 NLL, sequential projection-only leads \texttt{Qwen3-4B}, shrink+clamp leads $14\text{B}$, and $35\text{B}$ passes its $\le 1.0\,\text{pp}$ gate by one item ($p=1.0$). Small per-factor residuals alone do not reliably indicate retention.
+\end{abstract}
+
+\section{Introduction}
+Adapting pretrained large language models (LLMs) to specialized domains such as software security remediation typically combines supervised fine-tuning (SFT) and direct preference optimization (DPO)~\citep{hu2022lora,rafailov2023dpo} under adaptive optimizers such as AdamW~\citep{loshchilov2019adamw}. Without retention constraints, aggressive adaptation can substantially degrade general coding~\citep{chen2021humaneval} and mathematical reasoning~\citep{cobbe2021gsm8k} performance: in our high-learning-rate ($2\times 10^{-4}$, $40$-step) stress protocol on \texttt{deepseek-ai/\allowbreak DeepSeek-R1-\allowbreak Distill-\allowbreak Llama-8B}~\citep{grattafiori2024llama3,deepseek2025r1}, naive SFT+DPO drops HumanEval-164 by $-9.76\,\text{pp}$ in NF4 and $-16.46\,\text{pp}$ in pure BF16.
+
+Continual-learning approaches without large replay buffers generally follow two families. Parameter-importance penalties such as Elastic Weight Consolidation (EWC)~\citep{kirkpatrick2017ewc} and Online EWC~\citep{schwarz2018onlineewc}, along with KL divergence regularization~\citep{ouyang2022instructgpt}, penalize parameter or logit movement softly without enforcing hard subspace orthogonality. Subspace-projection methods such as OGD~\citep{farajtabar2020ogd}, GPM~\citep{saha2021gpm}, and O-LoRA~\citep{wang2023olora} restrict gradient or adapter subspaces across tasks to reduce interference; in this work, we analyze exact right-acting orthogonal-complement displacement projection on individual LoRA factors.
+
+This paper investigates the practical limits of factor-level orthogonal projection in LoRA fine-tuning and evaluates \textbf{Weighted Orthogonal Null-Space Merging (\textsc{WONM v3})}, which pairs exact per-factor orthogonal-complement displacement projection with diagonal importance damping and anchor regularization. Our central empirical finding is negative as well as constructive: \emph{driving per-factor protected-subspace residuals to $10^{-8}$ does not reliably predict benchmark retention.} On \texttt{R1-Llama-8B}, an internal projection-only ablation (\texttt{arm4g}) achieves maximum raw factor residual $1.90\times 10^{-8}$ (NF4) and $1.89\times 10^{-8}$ (BF16), yet HumanEval-164 falls to $83/164$ ($50.61\%$) and $85/164$ ($51.83\%$), trailing naive adaptation ($85/164$ and $86/164$). Coupling projection with diagonal importance damping and anchoring (\texttt{arm4d}) yields a large replicated gain on \texttt{R1-Llama-8B}, while exposing clear retention-versus-adaptation trade-offs and architectural counterexamples across other models.
+
+Our contributions are fourfold:
+\begin{enumerate}
+  \item \textbf{Replicated \texttt{R1-Llama-8B} Retention Gain and Shared-State Clamping Trade-Off.} Across three seeds on \texttt{R1-Llama-8B} NF4, unclamped \textsc{WONM v3} (\texttt{4d}) gains $+13.01\pm 1.27\,\text{pp}$ on HumanEval-164 over naive adaptation (\texttt{4a}, task-level signed-rank $p=3.97\times 10^{-5}$) and improves OSS-53 Macro NLL by $-0.0852$ (with $-0.44\,\text{pp}$ micro diff-token accuracy). Holding the trained state fixed (\texttt{4e - 4d}), enabling both consolidation drift caps ($0.03$ relative, $1.0$ absolute; only the nonzero-anchor LoRA-$A$ cap binds on \texttt{R1-Llama-8B}) improves Macro NLL by $-0.1109$ across all $53$ tasks at a cost of $-3.66\pm 3.05\,\text{pp}$ on HumanEval (task-level $p=0.0420$).
+  \item \textbf{Formal Projector Theory and Factor-vs-Product Boundary.} We mechanize exact rational multi-round orthogonal projection and Frobenius contraction for additive matrix updates in \texttt{Init}-only Lean~4.36.0~\citep{demoura2021lean} (verified cleanly by \texttt{leanchecker}), and we exhibit an elementary counterexample showing that exact per-factor projection leaves a first-order cross-term $V A_0 Q_A$ in the LoRA product $(BA - B_0 A_0)Q_A$.
+  \item \textbf{Component Unbundling, Explicit Interaction Tests, and Counterexamples.} Across four dense models plus pure-BF16 \texttt{R1-Llama-8B}, we quantify pairwise gaps against internal projection-only, teacher-forced forward-KL, and diagonal importance baselines, formally test the four-arm interaction $I = \texttt{4d}-\texttt{4f}-\texttt{4g}+\texttt{4a}$ (finding positive non-significant point estimates on \texttt{R1-Llama-8B} and a negative $-1.22\,\text{pp}$ point estimate on \texttt{Qwen3-8B}), and document where strong importance regularization or pure projection wins.
+  \item \textbf{Sequential Multi-Round and Pure-BF16 Scaling Feasibility.} Across three sequential language-shift rounds ($90$ steps), \textsc{WONM v3} holds all three nested factor subspaces ($Q_{\mathrm{cal}}, Q_{R1}, Q_{R2}$) near $10^{-7}$ and leads trained comparators on \texttt{R1-Llama-8B} HumanEval in $4/4$ runs (three NF4 seeds plus pure BF16), while pure nested projection leads on \texttt{Qwen3-4B} ($129$ vs $119/164$). Pure-BF16 runs validate feasibility on dense $8\text{B}$/$14\text{B}$ models and a $35\text{B}$ sparse MoE + Gated DeltaNet~\citep{yang2025gateddeltanet} control on a single $128\,\text{GB}$ DGX Spark GB10.
+\end{enumerate}
+
+\section{Method: \textsc{WONM v3} and Factor-Level Projection}
+\label{sec:method}
+Consider a frozen linear weight $W_0 \in \mathbb{R}^{d_{\mathrm{out}} \times d_{\mathrm{in}}}$ adapted via LoRA factors $A \in \mathbb{R}^{r \times d_{\mathrm{in}}}$ and $B \in \mathbb{R}^{d_{\mathrm{out}} \times r}$ with initial anchor values $(A_0, B_0)$ (typically $B_0 = 0$ at fresh initialization) and update $\Delta W = \frac{\alpha_{\mathrm{lora}}}{r}(B A - B_0 A_0)$. Dense ablations use rank $r = 16$, LoRA scaling $\alpha_{\mathrm{lora}} = 32$, and dropout $0.05$; note that $\alpha_{\mathrm{lora}}$ is distinct from the consolidation coefficient $\alpha_r \in [0, 1]$ in Theorem~\ref{thm:wonm-subspace}.
+
+\subsection{Per-Tensor Calibration, Rank Selection, and Importance Estimation}
+Before the first adaptation round, \textsc{WONM v3} executes forward and backward passes over a compact general-capability calibration set ($8$ GSM8K + $8$ Python prompts on dense ablations; $8$ GSM8K prompts on the $35\text{B}$ control), collecting per-module input activations and per-parameter loss gradients. For each $2\text{D}$ trainable adapter tensor $\theta \in \mathbb{R}^{m_\theta \times n_\theta}$ with stacked sample matrix $M_\theta$, we compute its thin SVD with singular values $s_1 \ge s_2 \ge \dots$. If the spectrum is empty or $s_1 \le 10^{-10}$, the procedure returns an empty basis ($k_\theta = 0$). Otherwise, with numerical rank $r_{\mathrm{num}} = |\{j : s_j > 10^{-10} s_1\}|$ and target ratio $\rho \in (0, 1]$ ($\rho = 0.25$ at base calibration), the selected basis rank for $n_\theta > 1$ is
+\begin{equation}
+  k_\theta = \min\!\Bigl(n_\theta - 1,\; \max\!\bigl(1,\; \min(r_{\mathrm{num}}, \lfloor \rho\, r_{\mathrm{num}} \rfloor)\bigr)\Bigr),
+  \label{eq:rank-rule}
+\end{equation}
+yielding top-$k_\theta$ orthonormal right singular vectors $Q_\theta \in \mathbb{R}^{n_\theta \times k_\theta}$. Because $r_{\mathrm{num}}$ is bounded by the row count of the stacked matrix $M_\theta$ (which may exceed the number of calibration prompts depending on activation or gradient stacking), actual effective ranks range from $4$ to $60$ across the $448$ LoRA tensors on \texttt{R1-Llama-8B} (and $4$ to $32$ across $620$ tensors on the $35\text{B}$ model), rather than a fixed quarter of input width.
+
+Basis extraction and importance estimation are governed by separate conditions that matter after Round~1:
+\begin{itemize}
+  \item \textbf{Subspace basis $Q_\theta$:} For \texttt{lora\_A} (or any parameter with cached module input activations), $Q_\theta$ can be extracted from stacked input activations even when gradients are nonzero (such as replay calibrations after Round~1). For \texttt{lora\_B} and other $2\text{D}$ tensors without cached input activation bases, $Q_\theta$ is extracted from stacked calibration gradients (right-acting for $2\text{D}$ tensors).
+  \item \textbf{Diagonal importance $F_\theta \in \mathbb{R}_{\ge 0}^{m_\theta \times n_\theta}$:} Whenever calibration gradients are nonzero (all \texttt{lora\_B} tensors, and \texttt{lora\_A} after Round~1 once $B \ne 0$), $F_\theta$ uses the empirical gradient second moment $\mathrm{mean}(g^2)$. Only in the zero-gradient branch (such as freshly initialized \texttt{lora\_A} where $B_0 = 0$) does $F_\theta$ fall back to the columnwise squared-activation energy proxy $\mathrm{mean}(a^2)$ broadcast across the $m_\theta$ rows.
+\end{itemize}
+Each single-round importance tensor is mean-normalized as $\hat{F}_\theta = F_\theta / (\mathrm{mean}(F_\theta) + 10^{-8})$.
+
+\subsection{Multi-Round Nested Basis Construction and Replay Recurrence}
+In three-round sequential continual learning ($t \in \{1, 2, 3\}$), we run one base calibration before Round~1 (giving $Q_{\mathrm{cal}}$ and $\hat{F}_0$) and replay calibrations after completing Round~1 and Round~2 (using base/replay/total rank ratios $0.25 / 0.125 / 0.50$). Given the prior orthonormal basis $Q_{\mathrm{prev}}$ and a newly calibrated replay basis $Q_{\mathrm{new}}$, we orthogonalize $Q_{\mathrm{new}}$ against $Q_{\mathrm{prev}}$ via two-pass modified Gram-Schmidt, apply SVD with singular-value threshold $10^{-7}$ subject to the total-rank budget, and re-orthonormalize via QR. Runtime assertions enforce $\|Q_{\mathrm{merged}}^\top Q_{\mathrm{merged}} - I\|_F < 10^{-5}$ and $\|(I - Q_{\mathrm{merged}} Q_{\mathrm{merged}}^\top) Q_{\mathrm{prev}}\|_F < 10^{-5}$, while new-basis inclusion error is logged separately. Because finite-rank thresholding and rank caps truncate low-energy directions, a truncated basis need not span every calibration or replay sample. Across rounds, per-round unit-mean normalized importance contributions accumulate additively as $F_{\mathrm{cum}} \leftarrow F_{\mathrm{cum}} + \hat{F}_r$, and the projector re-normalizes $F_{\mathrm{cum}}$ by its mean before training the next round. Parameter anchors reset to the round-start weights $W_{r-1}$ at the beginning of each round $r \in \{1, 2, 3\}$, so Round-3 subspace residual audits compare $W_3$ against $W_0$ on $Q_{\mathrm{cal}}$, against $W_1$ on $Q_{R1}$, and against $W_2$ on $Q_{R2}$ (Table~\ref{tab:seq3-subspace}).
+
+\subsection{Coupled Update Geometry and Consolidation}
+For an orthogonal basis $Q_\theta$ with positive diagonal Gram matrix $D_\theta = Q_\theta^\top Q_\theta$, define the right-acting orthogonal-complement projector
+\begin{equation}
+  P_\perp(Q_\theta) = I_{n_\theta} - Q_\theta D_\theta^{-1} Q_\theta^\top.
+  \label{eq:projector}
+\end{equation}
+\textsc{WONM v3} applies four operations inside the training loop on every trainable tensor $\theta$ (with FP64 projection arithmetic on CUDA), followed by a single post-training consolidation step:
+\begin{enumerate}
+  \item \textbf{Backward gradient damping and projection (per microbatch):} A backward hook damps raw gradients elementwise by $\hat{F}_\theta$ and right-projects onto the complement:
+  \begin{equation}
+    \tilde{g}_\theta = \left(g_\theta \oslash \bigl(\mathbf{1} + \eta_{\mathrm{damp}} \hat{F}_\theta\bigr)\right) P_\perp(Q_\theta),
+    \label{eq:damp}
+  \end{equation}
+  where $\oslash$ denotes elementwise division, $\mathbf{1}$ is the all-ones matrix matching $\theta$, and $\eta_{\mathrm{damp}} = 0.25$.
+  \item \textbf{Deferred anchor pull and reprojection (once per optimizer step):} After gradient accumulation and before stepping, we add the elementwise Hadamard anchor gradient $\lambda_{\mathrm{anc}} \hat{F}_\theta \odot (\theta - \theta_{\mathrm{anchor}})$ ($\lambda_{\mathrm{anc}} = 0.05$) and reproject the combined gradient by $P_\perp(Q_\theta)$. Adding this term once per optimizer step controls its repetition during accumulation (without establishing invariance of the entire optimization trajectory to accumulation length).
+  \item \textbf{Gradient clipping and optimizer step (per optimizer step):} Global gradient norm clipping precedes \texttt{optimizer.step()}.
+  \item \textbf{Post-step displacement projection (per optimizer step):} Immediately after the optimizer step, we project the stored displacement back onto the complement,
+  \begin{equation}
+    \theta \leftarrow \theta_{\mathrm{anchor}} + (\theta - \theta_{\mathrm{anchor}}) P_\perp(Q_\theta),
+    \label{eq:poststep}
+  \end{equation}
+  removing protected-subspace drift introduced by AdamW's coordinatewise moment scaling and decoupled weight decay.
+\end{enumerate}
+\noindent\textbf{Final consolidation (one-time post-training step):} After training concludes, displacements are reprojected, optionally norm-clamped (in \texttt{arm4e}, enabling both a relative Frobenius drift cap of $0.03$ on nonzero-anchor tensors such as \texttt{lora\_A} and an absolute Frobenius norm cap of $1.0$ on zero-anchor tensors such as \texttt{lora\_B}), and scaled by $\gamma \in (0, 1]$ (canonical \texttt{arm4d} sets $\gamma = 1.00$ unclamped).
+
+\subsection{Factor-Level Projection vs.\ Effective-Weight Preservation}
+\label{sec:factor-vs-product}
+Crucially, projecting individual LoRA factors $A$ and $B$ does \emph{not} imply zero first-order drift of the effective product $B A$ on $\mathrm{span}(Q_A)$. Write $A = A_0 + U$ and $B = B_0 + V$. Even when both per-factor right-projections hold identically, $U Q_A = 0$ and $V Q_B = 0$, the effective layer change on $Q_A$ is
+\begin{equation}
+  (B A - B_0 A_0) Q_A = (B_0 U + V A_0 + V U) Q_A = V A_0 Q_A.
+  \label{eq:product-drift}
+\end{equation}
+This residual term is \emph{linear (first-order) in $V$}. Consider the $2\times 2$ counterexample $Q_A = Q_B = e_1$, $A_0 e_1 = e_2$, $U = 0$, $B_0 = 0$, and $V = \bigl(\begin{smallmatrix} 0 & 1 \\ 0 & 0 \end{smallmatrix}\bigr)$: both $U Q_A = 0$ and $V Q_B = V e_1 = 0$ hold exactly, yet $(BA - B_0 A_0) e_1 = V A_0 e_1 = V e_2 = e_1 \ne 0$ before LoRA scaling. A sufficient condition eliminating Eq.~\eqref{eq:product-drift} is $\mathrm{im}(A_0 Q_A) \subseteq \mathrm{span}(Q_B)$, which our independent per-tensor basis construction neither enforces nor audits.
+
+Accordingly, our formal projection guarantees hold strictly at the \emph{per-tensor additive update level} rather than for the composite product $BA$. Moreover, while large unprojected complement updates in multi-layer transformers remain a plausible working hypothesis for why pure factor projection degrades \texttt{R1-Llama-8B}, we do not claim a proved nonlinear drift mechanism: our experiments neither decompose functional drift into linear versus higher-order terms nor rule out the first-order cross-term in Eq.~\eqref{eq:product-drift}. Indeed, in our NF4 \texttt{R1-Llama-8B} seed-42 shared-state clamp test (\texttt{4d} vs \texttt{4e}, Table~\ref{tab:component-r1-llama-nf4}), both checkpoints exhibit identical aggregate $\sum_\ell \|B_\ell\|_F = 55.74$ and identical maximum raw factor residuals ($3.83\times 10^{-7}$), yet HumanEval shifts from $107$ to $101$ and OSS-53 Micro NLL shifts from $1.7095$ to $1.6121$.
+
+\section{Machine-Verified Formal Guarantees}
+\label{sec:theory}
+We mechanize the additive-matrix linear-algebraic core of \textsc{WONM v3} in pure Lean~4.36.0 importing only Lean's standard \texttt{Init} prelude (zero Mathlib, zero \texttt{sorry}, zero \texttt{admit}, zero custom axioms)~\citep{demoura2021lean}. The standalone proof package \texttt{lean/moonshot1\_theory/} comprises six modules totaling $602$ compiled declarations ($383$ kernel theorems, $138$ source-level theorems). Two modules (\texttt{Moonshot1Theory.LinAlg} and \texttt{Moonshot1Theory.WonmSubspace}) together with the constructive two-round witness in \texttt{Moonshot1Theory.Witness} formalize Theorem~\ref{thm:wonm-subspace} below; two additional modules (\texttt{PrePatchSelection} and \texttt{HardNegativePreference}) cover separate patch-selection and preference-ranking results outside the scope of this paper. Replaying \texttt{./verify\_lean.sh --clean} from a clean copy builds $14/14$ jobs with zero warnings, replays all six modules through \texttt{lake env leanchecker -v Moonshot1Theory}, and confirms that every compiled declaration uses only Lean's standard axioms $\{\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}\}$.
+
+\begin{theorem}[Additive Multi-Round Subspace Preservation and Frobenius Contraction]
+\label{thm:wonm-subspace}
+Work over exact rational matrices ($\mathbb{Q}$). Let $W_0 \in \mathbb{Q}^{m \times n}$ be an initial matrix, $Q_{\mathrm{cal}} \in \mathbb{Q}^{n \times k_0}$ a calibration matrix, and $\{Q_p\}_{p=1}^{P}$ a finite family of prior-round matrices. Consider a sequence of rounds partitioned into $\mathrm{past}$ followed by $\mathrm{future}$, where each round $r$ specifies a pairwise orthogonal column basis $Q_r$ with strictly positive diagonal Gram entries $D_r = Q_r^\top Q_r$ (\texttt{IsOrthBasis}), raw additive update $D_{\mathrm{raw}, r} \in \mathbb{Q}^{m \times n}$, scale $\alpha_r \in [0, 1]$, and consolidated update
+\begin{equation}
+  \Delta_r = \alpha_r\, D_{\mathrm{raw}, r}\, P_\perp(Q_r), \qquad W \mapsto W + \Delta_r.
+  \label{eq:lean-round}
+\end{equation}
+Assume $\mathrm{span}(Q_{\mathrm{cal}}) \subseteq \mathrm{span}(Q_r)$ for every round $r \in \mathrm{past} \cup \mathrm{future}$, and $\mathrm{span}(Q_p) \subseteq \mathrm{span}(Q_r)$ for every $p \in \{1,\dots,P\}$ and every future round $r \in \mathrm{future}$. Let $W_{\mathrm{past}}$ and $W_{\mathrm{final}}$ denote the matrices after $\mathrm{past}$ and $\mathrm{past} \cup \mathrm{future}$. Then:
+\begin{enumerate}
+  \item \textbf{Idempotence and span annihilation:} For every orthogonal basis $Q_r$, $P_\perp(Q_r)^2 = P_\perp(Q_r)$ and $\Delta_r x = 0$ for every $x \in \mathrm{span}(Q_r)$.
+  \item \textbf{Simultaneous linear preservation:} $W_{\mathrm{final}} x = W_0 x$ for every $x \in \mathrm{span}(Q_{\mathrm{cal}})$, $W_{\mathrm{final}} x = W_{\mathrm{past}} x$ for every $x \in \mathrm{span}(Q_p)$, and $W_{\mathrm{final}}(x_{\mathrm{cal}} + x_p) = W_{\mathrm{past}}(x_{\mathrm{cal}} + x_p)$ with zero first-order inner-product drift for every $x_{\mathrm{cal}} \in \mathrm{span}(Q_{\mathrm{cal}})$ and $x_p \in \mathrm{span}(Q_p)$ (extending to arbitrary finite sums $\mathrm{span}(Q_{\mathrm{cal}}) + \sum_{p=1}^P \mathrm{span}(Q_p)$ by linearity).
+  \item \textbf{Frobenius contraction:} For every round $r$ with $\alpha_r \in [0, 1]$,
+  \begin{equation}
+    \begin{split}
+      \|\Delta_r\|_F^2 &= \alpha_r^2 \|D_{\mathrm{raw}, r} P_\perp(Q_r)\|_F^2 \\
+      &\le \alpha_r^2 \|D_{\mathrm{raw}, r}\|_F^2 \le \|D_{\mathrm{raw}, r}\|_F^2.
+    \end{split}
+    \label{eq:frob-chain}
+  \end{equation}
+  Whenever $0 \le \alpha_r < 1$ and $D_{\mathrm{raw}, r} \ne 0$, the first quantity is strictly smaller than the last: $\|\Delta_r\|_F^2 < \|D_{\mathrm{raw}, r}\|_F^2$. Strictness of the middle inequality ($\alpha_r^2 \|D_{\mathrm{raw}, r} P_\perp(Q_r)\|_F^2 < \alpha_r^2 \|D_{\mathrm{raw}, r}\|_F^2$) additionally requires $\alpha_r > 0$ and a nonzero protected-subspace component $D_{\mathrm{raw}, r}(I - P_\perp(Q_r)) \ne 0$. Furthermore, $k$ repeated EMA pulls toward a single fixed anchor $W_{\mathrm{anchor}}$ with no intervening training scale squared Frobenius drift by exact geometric factor $(\alpha^2)^k$.
+\end{enumerate}
+\end{theorem}
+{\raggedright\noindent\textit{Lean~4 witnesses.} \texttt{LinAlg.\allowbreak orthCompProj\_\allowbreak annihilates\_\allowbreak span}, \texttt{LinAlg.\allowbreak orthCompProj\_\allowbreak idempotent}, \texttt{LinAlg.\allowbreak frobNormSq\_\allowbreak orthComp\_\allowbreak le}, \texttt{LinAlg.\allowbreak frobNormSq\_\allowbreak orthComp\_\allowbreak lt}, \texttt{WonmSubspace.\allowbreak multiRound\_\allowbreak simultaneous\_\allowbreak subspace\_\allowbreak preservation}, \texttt{WonmSubspace.\allowbreak wonm\_\allowbreak round\_\allowbreak frob\_\allowbreak contraction}, \texttt{WonmSubspace.\allowbreak wonm\_\allowbreak round\_\allowbreak frob\_\allowbreak strict\_\allowbreak contraction}, \texttt{WonmSubspace.\allowbreak iterEma\_\allowbreak frob\_\allowbreak drift\_\allowbreak exact}, and \texttt{Witness.\allowbreak wonm\_\allowbreak multiRound\_\allowbreak ema\_\allowbreak witness}.\par}
+
+\begin{remark}[Scope of Formal Assumptions]
+Theorem~\ref{thm:wonm-subspace} requires pairwise orthogonal columns with positive diagonal Gram entries (nonzero column norms alone do not make $D_r = Q_r^\top Q_r$ diagonally invertible) and applies to additive matrix updates over exact rationals. Canonical unclamped \textsc{WONM v3} sets $\gamma = 1.00$, which supplies no strict EMA shrinkage ($\alpha_r = 1$); contraction then occurs solely via projection whenever $D_{\mathrm{raw}, r}(I - P_\perp(Q_r)) \ne 0$. In finite-precision LoRA training, floating-point casting, finite-rank basis truncation, and the factor-product cross-term of Eq.~\eqref{eq:product-drift} lie outside the formalized statement.
+\end{remark}
+
+\section{Experimental Protocol, Metrics, and Statistical Design}
+\label{sec:protocol}
+\paragraph{Protocol Matrix and Two Distinct Factorial Questions.}
+Table~\ref{tab:protocol-matrix} summarizes every experimental cohort, listing exact seed-by-arm coverage (distinguishing single-seed seed-42 arms from arms replicated at seeds $43$ and $44$), precision, observed versus requested optimizer classes, and step budgets. We distinguish two separate factorial questions:
+\begin{enumerate}
+  \item \textbf{Component Factorial (\texttt{4a}, \texttt{4f}, \texttt{4g}, \texttt{4d}):} Crosses orthogonal displacement projection against diagonal importance regularization, with binary HumanEval interaction $I_i = Y_{\texttt{4d},i} - Y_{\texttt{4f},i} - Y_{\texttt{4g},i} + Y_{\texttt{4a},i}$ (single-seed, seed~42).
+  \item \textbf{Consolidation Factorial (\texttt{4a}, \texttt{4b}, \texttt{4c}, \texttt{4d}) and Shared-State Clamp (\texttt{4e - 4d}):} Crosses the \textsc{WONM v3} training package against bundled post-training consolidation ($0.85$ scaling + drift clamping), with contrast $(4\text{b}-4\text{c})-(4\text{d}-4\text{a})$. Separately, \texttt{arm4e} restores \texttt{arm4d}'s saved pre-consolidation weights and enables both drift caps ($0.03$ relative, $1.0$ absolute) at scale $1.00$, strictly isolating clamping on an identical trained state.
+\end{enumerate}
+
+\begin{table*}[t]
+\centering
+\caption{Exact seed-by-arm protocol matrix across all $105$ audited GPU evaluation receipts. Full checkpoint identifiers: \texttt{R1-Llama-8B} = \texttt{deepseek-ai/DeepSeek-R1-Distill-Llama-8B}, \texttt{R1-Qwen-7B} = \texttt{unsloth/DeepSeek-R1-Distill-Qwen-7B}, \texttt{Qwen3-4B/8B/14B} = \texttt{Qwen/Qwen3-\{4B,8B,14B\}}, and \texttt{Qwen4-35B-A3B} = \texttt{Qwen/Qwen4-35B-A3B} (rev.\ \texttt{c06f0c19}). Optimizer abbreviations: \texttt{Paged8b} = \texttt{PagedAdamW8bit}, \texttt{AdamW} = native \texttt{torch.optim.AdamW}. Letters abbreviate the 4-series arms (\texttt{4a--4i}); \texttt{Base*} indicates the shared \texttt{R1-Qwen-7B} base reference used by both its 30-step standard and 40-step stress cohorts. Only \texttt{4e vs 4d} shares an identical pre-consolidation trained state. On \texttt{R1-Llama-8B} BF16 (Colab L4), \texttt{4b} is absent; native \texttt{AdamW} was observed on \texttt{a, c, d, e, g} and \texttt{PagedAdamW8bit} on \texttt{f, h, i} (so the BF16 four-arm interaction includes \texttt{f}). Seq-3 arms (\texttt{n, o, e10, w} = Naive, Pure Nested Ortho, $10\times$ Online EWC, \textsc{WONM v3}) request \texttt{PagedAdamW8bit} without logging the returned optimizer class in the receipt, reuse separate single-round $R_0$ base receipts for reference, and measure GSM8K at $R_3$ only ($R_1, R_2$ null). Dense single-round cohorts log HE-164, GSM-100, OSS-53, and DPO-7; $35\text{B}$ uses aggregate-only Docker HE-164/GSM-100 gate reports ($0$ ledger rows) certifying evaluation seed~42 (training seed is not independently certified in the summary).}
+\label{tab:protocol-matrix}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{llllll}
+\toprule
+Cohort / Checkpoint & Prec. & Optimizer (obs./req.) & Steps / LR & Seed 42 Arms & Seeds 43, 44 \\
+\midrule
+\texttt{R1-Llama-8B} (stress) & NF4 & \texttt{Paged8b} (obs.) & 40 / $2\times 10^{-4}$ & Base, a--i & a, b, d, e \\
+\texttt{R1-Llama-8B} (L4 stress) & BF16 & \texttt{AdamW} (a,c,d,e,g); 8b (f,h,i) & 40 / $2\times 10^{-4}$ & Base, a, c--i & None \\
+\texttt{R1-Qwen-7B} (standard) & NF4 & \texttt{Paged8b} (obs.) & 30 / $5\times 10^{-5}$ & Base*, 2, 3 & 2, 3 \\
+\texttt{R1-Qwen-7B} (stress) & NF4 & \texttt{Paged8b} (obs.) & 40 / $2\times 10^{-4}$ & Base*, a--i & None \\
+\texttt{Qwen3-8B} (stress) & NF4 & \texttt{Paged8b} (obs.) & 40 / $2\times 10^{-4}$ & Base, a--i & a, b, d \\
+\texttt{Qwen3-4B} (stress) & BF16 & \texttt{Paged8b} (obs.) & 40 / $2\times 10^{-4}$ & Base, a--i & a, b \\
+Seq-3 \texttt{R1-Llama-8B} (local) & NF4 & \texttt{Paged8b} (req.) & $3\times 30$ / $2\times 10^{-4}$ & n, o, e10, w & n, o, e10, w \\
+Seq-3 \texttt{R1-Llama-8B} (L4) & BF16 & \texttt{Paged8b} (req.) & $3\times 30$ / $2\times 10^{-4}$ & n, o, e10, w & None \\
+Seq-3 \texttt{Qwen3-4B} (local) & BF16 & \texttt{Paged8b} (req.) & $3\times 30$ / $2\times 10^{-4}$ & n, o, e10, w & None \\
+Spark \texttt{Qwen3-8B} \& \texttt{14B} & BF16 & \texttt{AdamW} (obs.) & 40 / $2\times 10^{-4}$ & Base, a, c, d, e & None \\
+Spark \texttt{Qwen4-35B-A3B} & BF16 & \texttt{AdamW} (obs.) & 76 (SFT+28 DPO) & WONM, Naive (eval s42) & None \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\paragraph{Adaptation Workload and Evaluation Suites.}
+Dense single-round ablations fine-tune on $40$ verified security-repair SFT trajectories and $7$ paired DPO examples ($25$ training tasks). Three-round sequential runs partition the $40$ SFT rows into strictly disjoint language ecosystems: \texttt{R1: Go} ($21$ SFT + $7$ Go DPO pairs), \texttt{R2: C/C++} ($11$ SFT, no DPO), and \texttt{R3: Python/JS} ($8$ SFT, no DPO), resetting optimizer state and anchors between rounds. Dense checkpoints are evaluated on:
+\begin{itemize}
+  \item \textbf{HumanEval-164}~\citep{chen2021humaneval}: Exact unit-test pass rate ($n=164$).
+  \item \textbf{GSM8K-100}~\citep{cobbe2021gsm8k}: Exact-match math accuracy ($n=100$; in Seq-3, evaluated at $R_3$ only with $R_1, R_2$ null, while untrained $R_0$ reuses the separate single-round base receipt).
+  \item \textbf{Held-Out OSS-53}: Teacher-forced negative log-likelihood (NLL) and next-token accuracy on $53$ real open-source security patches across $48$ repositories ($49$ tasks from $44$ strictly unseen repositories, $4$ tasks from $4$ overlapping repositories, zero task-ID overlap). Total diff-token count is tokenizer-specific ($27{,}118$ on Qwen tokenizers vs $26{,}520$ on the Llama tokenizer). We explicitly distinguish \emph{equal-task Macro NLL} from \emph{token-weighted Micro NLL} and interpret cross-tokenizer comparisons via within-model deltas.
+  \item \textbf{DPO-7 Diagnostic}: In-sample paired comparison of mean-token log-probability margins over $7$ training preference pairs ($3$ unique training task IDs), checking whether regularizers collapse training-set preference separation.
+\end{itemize}
+
+\paragraph{Baseline Definitions.}
+We distinguish our internal ablations from published standalone algorithms: \texttt{arm4g} is our \emph{internal projection-only ablation} ($\eta_{\mathrm{damp}}=0, \lambda_{\mathrm{anc}}=0$ inside our projector); these experiments do not evaluate or refute external implementations of OGD, GPM, or O-LoRA. Arms \texttt{arm4f} ($\lambda_{\mathrm{anc}}=0.05$) and \texttt{arm4i} ($\lambda_{\mathrm{anc}}=0.50$) are our \emph{implemented diagonal-importance damping-plus-anchor variants} (both with $\eta_{\mathrm{damp}}=0.25$ and projection disabled; ``matched'' in \texttt{4f} means matching \textsc{WONM v3}'s importance hyperparameters, which yields similar observed $\sum_\ell \|B_\ell\|_F$). Arm \texttt{arm4h} applies \emph{teacher-forced assistant-token forward KL} ($\beta=0.10$) from the frozen base distribution on SFT batches, differing from online PPO-based KL penalties~\citep{ouyang2022instructgpt}.
+
+\paragraph{Measurement Definitions.}
+For each eligible right-projected tensor $\theta$ with displacement $\Delta_\theta = \theta - \theta_0$ (skipping $\|\Delta_\theta\|_F \le 10^{-12}$), we define the \emph{raw displacement residual}
+\begin{equation}
+  \rho_\theta = \frac{\|(\theta - \theta_0) Q_\theta\|_F}{\|\theta - \theta_0\|_F},
+  \label{eq:raw-leak}
+\end{equation}
+reporting the maximum across eligible LoRA-$A$ and LoRA-$B$ tensors. Under an orthonormal basis $Q_\theta$, a maximum norm ratio of $84.2\%$ corresponds to approximately $70.9\%$ squared-norm share on the maximizing tensor and does not measure total model energy. For the $35\text{B}$ storage gate diagnostic, \emph{scale-normalized residual} replaces the denominator with $\max(\|\theta - \theta_0\|_F, \|\theta_0\|_F, 10^{-12})$; we report both raw displacement and scale-normalized residuals in separate columns (Table~\ref{tab:bf16-scaling}). Final post-consolidation residuals do not provide a uniform training-time bound: on \texttt{R1-Llama-8B} BF16 \texttt{arm4d}, the maximum sampled post-step raw residual reached $1.4443\times 10^{-3}$ across audited steps $1, 10, 20, 30, 40$ (which does not bound unmeasured intermediate steps), measured $4.7154\times 10^{-7}$ immediately before final consolidation, and reached $4.2324\times 10^{-7}$ after final consolidation. Aggregate LoRA-$B$ norm is defined explicitly as $\sum_\ell \|B_\ell\|_F$; because rescaling $(A, B) \mapsto (cA, c^{-1}B)$ preserves $BA$, doubling $\sum_\ell \|B_\ell\|_F$ does not by itself prove a doubling of $\|\Delta W\|_F$.
+
+\paragraph{Statistical Inference.}
+The primary unit of inference is the evaluation task ($n=164$ HumanEval, $n=100$ GSM8K, $n=53$ OSS-53). Single-seed binary comparisons use exact two-sided McNemar tests~\citep{mcnemar1947}. Multi-seed and multi-model comparisons average or sum binary outcomes within each task and apply exact two-sided Wilcoxon signed-rank tests~\citep{wilcoxon1945} computed by integer subset-sum dynamic programming, alongside seed-level mean $\pm$ sd; pooled McNemar tests over repeated evaluations of the same tasks are reported strictly as descriptive sensitivity checks. Our highlighted replicated contrast is three-seed \texttt{R1-Llama-8B} NF4 \texttt{4d vs 4a}. Because canonical unclamped \texttt{4d} ($\gamma=1.00$) and this highlighted contrast were chosen after observing outcomes across these cohorts, post-selection and multiplicity caveats apply to the highlighted contrast as well as to all remaining exploratory contrasts.
+
+\section{Empirical Results}
+\label{sec:results}
+
+\input{figures_generated}
+\input{tables_generated}
+
+\subsection{Three-Seed Replication and Shared-State Nonzero-Anchor Clamping}
+\label{sec:multiseed}
+Table~\ref{tab:multiseed-replication} presents our three-seed replication ($\text{seeds}=\{42, 43, 44\}$) across four models, and Table~\ref{tab:causal-disentanglement} presents the full seed-42 $2\times 2$ consolidation factorial (\texttt{4a}, \texttt{4b}, \texttt{4c}, \texttt{4d}) alongside shared-state clamping (\texttt{4e - 4d}).
+
+On the primary \texttt{R1-Llama-8B} NF4 contrast (\texttt{4d vs 4a}), unclamped \textsc{WONM v3} improves HumanEval-164 by $+13.01\pm 1.27\,\text{pp}$ ($52.03\pm 0.93\% \to 65.04\pm 2.14\%$, task-level signed-rank $p=3.97\times 10^{-5}$; descriptive pooled McNemar $p=9.61\times 10^{-9}$) while lowering OSS-53 Macro NLL by $-0.0852\pm 0.0342$ ($49/53$ tasks improved, $p=1.22\times 10^{-14}$), though micro diff-token top-1 accuracy drops $-0.44\pm 0.27\,\text{pp}$ and GSM8K shifts $+1.00\pm 3.46\,\text{pp}$. Across other multi-seed cohorts, outcomes vary by protocol and model: on \texttt{Qwen3-8B} NF4 (\texttt{4d vs 4a}), HumanEval moves $+3.86\pm 1.86\,\text{pp}$ with a non-significant task-level signed-rank $p=0.1306$ (descriptive pooled $p=0.0271$) while Macro NLL improves $-0.2955\pm 0.0403$; on \texttt{Qwen3-4B} BF16 (\texttt{4b vs 4a}), HumanEval moves $+1.83\pm 3.39\,\text{pp}$ ($p=0.5552$) while Macro NLL improves $-0.1358\pm 0.0282$; and on standard-LR \texttt{R1-Qwen-7B} ($30$ steps, $5\times 10^{-5}$, \texttt{3 vs 2}), HumanEval improves $+7.11\pm 1.76\,\text{pp}$ (task-level $p=0.0197$) while Macro NLL worsens by $+0.1119\pm 0.0008$ ($0/53$ tasks improved).
+
+In the seed-42 $2\times 2$ consolidation factorial (Table~\ref{tab:causal-disentanglement}), comparing complete configurations \texttt{4d vs 4c} (which changes training method, scale, and clamping simultaneously) shows a clear retention-versus-NLL trade-off on non-QK-Norm models: on \texttt{R1-Llama-8B} NF4, \texttt{4d} gains $+12.80\,\text{pp}$ HumanEval over \texttt{4c} ($p=1.92\times 10^{-4}$) while worsening OSS-53 Macro NLL on all $53/53$ tasks by $+0.1702$; on \texttt{Qwen3-8B} NF4, \texttt{4d} improves both HumanEval ($+5.49\,\text{pp}$, $p=0.0352$) and Macro NLL ($-0.0182$, $p=3.02\times 10^{-8}$); and on \texttt{Qwen3-4B} BF16, \texttt{4d} ties/trails on HumanEval ($-0.61\,\text{pp}$, $p=1.0$) while improving Macro NLL ($-0.0465$, $p=6.66\times 10^{-16}$). The $2\times 2$ contrast $(4\text{b}-4\text{c})-(4\text{d}-4\text{a})$ varies in sign across models ($-3.05\,\text{pp}$ on \texttt{R1-Llama-8B}, $+4.27\,\text{pp}$ on \texttt{R1-Qwen-7B}, $-0.61\,\text{pp}$ on \texttt{Qwen3-8B}, $+0.61\,\text{pp}$ on \texttt{Qwen3-4B}).
+
+Isolating clamping on an identical trained state (\texttt{4e - 4d}) enables both consolidation caps ($0.03$ relative Frobenius drift on nonzero-anchor tensors and $1.0$ absolute norm on zero-anchor tensors), exposing a local mechanism detail: on \texttt{R1-Llama-8B}, \emph{zero} zero-anchor parameters (\texttt{lora\_B}) bound across NF4 seeds $42/43/44$ ($148, 149, 157$ nonzero-anchor \texttt{lora\_A} parameters clamped) and BF16 seed $42$ ($146$ nonzero-anchor, $0$ zero-anchor), leaving $\sum_\ell \|B_\ell\|_F$ matched within every \texttt{4d}/\texttt{4e} pair ($55.74$, $56.25$, and $57.08$ across NF4 seeds $42, 43, 44$, and $56.16$ in BF16 seed~42). Thus \texttt{4e - 4d} isolates nonzero-anchor \texttt{lora\_A} clamping on \texttt{R1-Llama-8B}, whereas $5$, $3$, and $2$ zero-anchor tensors also clamp on seed-42 \texttt{R1-Qwen-7B}, \texttt{Qwen3-8B}, and \texttt{Qwen3-4B} respectively. Across three NF4 seeds on \texttt{R1-Llama-8B}, this clamping lowers OSS-53 Macro NLL by $-0.1109\pm 0.0357$ ($53/53$ tasks) while costing $-3.66\pm 3.05\,\text{pp}$ on HumanEval (task-level $p=0.0420$, descriptive pooled $p=0.0328$), motivating our choice of unclamped \texttt{4d} when prioritizing coding retention.
+
+\subsection{Component Unbundling, Pairwise Gaps, and Interaction Tests}
+\label{sec:components}
+Tables~\ref{tab:component-r1-llama-nf4}, \ref{tab:component-r1-llama-bf16}, \ref{tab:component-qwen3-8b-nf4}, and \ref{tab:component-4model-panel}, together with Figure~\ref{fig:component-comparison}, unbundle orthogonal displacement projection from diagonal importance regularization across single-seed cohorts.
+
+\paragraph{Strong Pairwise \texttt{4d vs 4g} Gap on \texttt{R1-Llama-8B}.}
+On \texttt{R1-Llama-8B} NF4 (seed~42, all arms using \texttt{PagedAdamW8bit}), internal projection-only (\texttt{4g}) holds maximum raw factor residual at $1.90\times 10^{-8}$ yet drops HumanEval-164 to $83/164$ ($50.61\%$, $-10.98\,\text{pp}$ vs base $101/164$) with $\sum_\ell \|B_\ell\|_F = 100.30$ and OSS-53 Micro NLL $1.7876$. Adding diagonal importance damping and anchoring (\texttt{4d}, $107/164$) gains $+14.63\,\text{pp}$ over \texttt{4g} ($32:8$ discordant, exact McNemar $p=1.82\times 10^{-4}$). On pure-BF16 \texttt{R1-Llama-8B} (Colab L4, seed~42, where both \texttt{4d} and \texttt{4g} ran native \texttt{torch.optim.AdamW}), \texttt{4g} drops $-17.07\,\text{pp}$ from base ($113 \to 85/164$, residual $1.89\times 10^{-8}$, $\sum_\ell \|B_\ell\|_F = 99.85$), and \texttt{4d} ($107/164$) gains $+13.41\,\text{pp}$ ($29:7$ discordant, $p=3.13\times 10^{-4}$). Note that in absolute counts \texttt{4g} moves $83 \to 85$ and the \texttt{4d - 4g} gap narrows slightly ($24 \to 22$ items) from NF4 to BF16; only the deficit relative to base widens ($-10.98 \to -17.07\,\text{pp}$) because the BF16 base starts higher ($113$ vs $101$). On BF16 GSM8K-100, \texttt{4d} reaches $84/100$, outperforming \texttt{4g} ($11:2$, $p=0.0225$), \texttt{4h} ($14:3$, $p=0.0127$), and clamped \texttt{4e} ($8:0$, $p=0.0078$).
+
+\paragraph{Pairwise \texttt{4d vs 4f} and Formal Interaction Tests.}
+Comparing \texttt{4d} against matched diagonal importance regularization alone (\texttt{4f}, $\sum_\ell \|B_\ell\|_F = 57.17$ NF4 / $57.10$ BF16, raw leak $84.2\%$ / $84.6\%$) gives $+3.05\,\text{pp}$ in NF4 ($107$ vs $102$, $p=0.4421$) and $+5.49\,\text{pp}$ in BF16 ($107$ vs $98$, $p=0.1078$). Directly testing the four-arm HumanEval interaction $I_i = Y_{\texttt{4d},i} - Y_{\texttt{4f},i} - Y_{\texttt{4g},i} + Y_{\texttt{4a},i}$ yields:
+\begin{itemize}
+  \item \texttt{R1-Llama-8B} NF4: $+4.27\,\text{pp}$ (95\% CI $[-3.19, +11.73]\,\text{pp}$, signed-rank $p=0.3368$).
+  \item \texttt{R1-Llama-8B} BF16: $+6.10\,\text{pp}$ (95\% CI $[-1.23, +13.43]\,\text{pp}$, signed-rank $p=0.1435$; note \texttt{4f} used \texttt{PagedAdamW8bit} while \texttt{4a/4d/4g} used \texttt{AdamW}).
+  \item \texttt{R1-Qwen-7B} NF4: $+1.22\,\text{pp}$ ($p=0.8717$).
+  \item \texttt{Qwen3-8B} NF4: \textbf{$-1.22\,\text{pp}$} ($p=0.8561$).
+  \item \texttt{Qwen3-4B} BF16: $+2.44\,\text{pp}$ ($p=0.5977$).
+  \item Original four-model panel (Table~\ref{tab:component-4model-panel}): $+1.68\,\text{pp}$ (task-level signed-rank $p=0.2755$).
+\end{itemize}
+Because none of these interaction tests reach statistical significance and \texttt{Qwen3-8B} is negative, the present data support a strong pairwise \texttt{4d vs 4g} difference on \texttt{R1-Llama-8B} but do \emph{not} establish universal super-additivity.
+
+\paragraph{Honest Comparison Against Strong Importance Regularization (\texttt{4i}) and Exploratory Grouping.}
+Strong $10\times$ importance regularization (\texttt{4i}, $\lambda_{\mathrm{anc}}=0.50$) is a competitive single-round baseline: in the four-model panel (Table~\ref{tab:component-4model-panel}), \texttt{4i} \emph{ties} \texttt{4d} on HumanEval ($473/656$) and \emph{beats} \texttt{4d} on mean OSS-53 Micro NLL ($1.3896$ vs $1.4708$), while \texttt{4f} and \texttt{4b} tie \texttt{4d} on GSM8K ($351/400$). On pure-BF16 \texttt{R1-Llama-8B} (Table~\ref{tab:component-r1-llama-bf16}), \texttt{4i} retains $113/164$ HumanEval and lowest OSS-53 Micro NLL ($1.4871$), though GSM8K falls to $76/100$. Across both precisions, \texttt{4i} reduces optimization movement substantially rather than freezing training entirely: on NF4 \texttt{R1-Llama-8B}, mean SFT loss decreases from $1.0348$ (first four microbatches) to $0.8717$ (last four, vs $0.3476$ for \texttt{4d}; BF16 last-four means $0.8681$ vs $0.3356$), and in-sample DPO-7 margin is smaller ($+0.158$ NF4 / $+0.156$ BF16, $5/7$ wins, vs $+0.578$ / $+0.602$, $7/7$ wins for \texttt{4d}, $+0.625$ / $+0.626$ for \texttt{4f}, and $+1.004$ / $+0.987$ for \texttt{4g}). On \texttt{Qwen3-8B} NF4 (Table~\ref{tab:component-qwen3-8b-nf4}), clamped \texttt{4e} leads HumanEval ($133/164$ vs $132/164$ for \texttt{4d}), \texttt{4b} leads GSM8K ($98/100$ vs $97/100$), and \texttt{4i} leads OSS-53 Micro NLL ($1.1592$).
+
+Exploratory stratification of the four-model panel uses family-based classifications separating the two non-QK-Norm checkpoints (\texttt{R1-Llama-8B} and \texttt{R1-Qwen-7B}, from the Llama-3.1~\citep{grattafiori2024llama3} and Qwen2.5~\citep{qwen2024qwen25} families) from the two QK-Norm checkpoints (\texttt{Qwen3-8B} and \texttt{Qwen3-4B}, from the Qwen3 family using per-head \texttt{q\_norm}/\texttt{k\_norm}~\citep{henry2020qknorm,qwen2025qwen3}); these assignments reflect published model-family specifications rather than architecture fields printed inside the evaluation receipts. In this grouping, \texttt{4g} drops to $57.32\%$ HumanEval on the non-QK pair (task-level $p=3.89\times 10^{-4}$ vs \texttt{4d}) while reaching $78.05\%$ on the QK-Norm pair with larger $\sum_\ell \|B_\ell\|_F$ ($107.0$ vs $54.8$) and higher OSS-53 Micro NLL ($1.3985$ vs $1.2072$). Because distillation, model lineage, parameter count, and quantization co-vary with QK-Norm across these four models, we treat this grouping as an exploratory hypothesis rather than an established architectural law.
+
+\subsection{Three-Round Sequential Continual Learning}
+\label{sec:seq3}
+Tables~\ref{tab:seq3-llama-nf4}, \ref{tab:seq3-bf16-perf}, and \ref{tab:seq3-subspace}, together with Figure~\ref{fig:seq3-trajectory}, evaluate $90$-step sequential shift (\texttt{R1: Go} $\to$ \texttt{R2: C/C++} $\to$ \texttt{R3: Python/JS}). Table~\ref{tab:seq3-subspace} provides a numerical check of nested basis accuracy and per-factor residuals across all three protected subspaces ($Q_{\mathrm{cal}}, Q_{R1}, Q_{R2}$) over all $224$ LoRA-$A$ + $224$ LoRA-$B$ tensors on \texttt{R1-Llama-8B} and $252$ LoRA-$A$ + $252$ LoRA-$B$ tensors on \texttt{Qwen3-4B}. Across all five nested \textsc{WONM v3} runs, maximum basis orthogonality error is $1.5447\times 10^{-14}$ and maximum prior-basis inclusion error is $1.5379\times 10^{-14}$ (both $\le 1.55\times 10^{-14}$), and Round-3 per-factor residuals remain in the $1.8\times 10^{-7}$ to $4.6\times 10^{-7}$ range across all three subspaces.
+
+\paragraph{Three-Seed NF4 Replication (\texttt{R1-Llama-8B}).}
+In Table~\ref{tab:seq3-llama-nf4}, \textsc{WONM v3} leads trained comparators on $3/3$ seeds for Round-3 HumanEval ($296/492 = 60.16\pm 1.96\%$, down from the separate single-round base reference $61.59\%$; task-level signed-rank $p=0.0271$ vs Naive, $p=0.0062$ vs $10\times$ Online EWC, and $p=0.2856$ vs Pure Nested Ortho; descriptive pooled McNemar $p=0.0039$, $0.0003$, and $0.2323$), Round-3 OSS-53 Micro NLL ($1.9810\pm 0.0124$), and $R_3$ Micro NLL on the $R_1$ Go slice ($1.9314\pm 0.0218$). On in-sample Round-1 Go DPO-7 pairs, \textsc{WONM v3} maintains $7/7$ wins on every seed with final mean margin $+0.798$ vs $+0.120$ for $10\times$ Online EWC (absolute margin difference $+0.678$). However, \textsc{WONM v3} \emph{trails} all three comparators on Round-3 GSM8K ($222/300$ vs $238/300$ for both Naive and Pure Nested Ortho and $228/300$ for $10\times$ Online EWC).
+
+\paragraph{Single-Seed Pure-BF16 \texttt{R1-Llama-8B} and \texttt{Qwen3-4B} Counterexample.}
+In Table~\ref{tab:seq3-bf16-perf} (Panel~A, \texttt{R1-Llama-8B} BF16, seed~42), \textsc{WONM v3} leads trained comparators on Round-3 HumanEval ($102/164 = 62.20\%$, still below the separate single-round untrained base reference $113/164 = 68.90\%$; exact McNemar $p=0.0076$ vs $10\times$ Online EWC $85/164$, $p=0.0652$ vs Naive $90/164$, $p=0.1496$ vs Pure Nested Ortho $93/164$), GSM8K ($78/100$, below base $81/100$), OSS-53 Micro NLL ($1.9626$), and $R_3$ NLL on the $R_1$ Go slice ($1.9188$), while Pure Nested Ortho keeps a larger DPO-7 margin ($+1.06$ vs $+0.79$). Treating precision-specific results as primary, an exploratory mixed-precision aggregate across all four \texttt{R1-Llama-8B} sequential runs ($3$ NF4 + $1$ BF16) gives $398/656$ for \textsc{WONM v3} vs $355$ Naive (task-level signed-rank $p=0.00295$; pooled $p=4.46\times 10^{-4}$), $376$ Pure Nested Ortho (task-level $p=0.0730$; pooled $p=0.0672$), and $340$ Online EWC (task-level $p=6.23\times 10^{-4}$; pooled $p=6.06\times 10^{-6}$).
+
+Panel~B (\texttt{Qwen/Qwen3-4B} BF16, seed~42) provides a direct counterexample: Pure Nested Ortho leads Round-3 HumanEval at $129/164$ ($78.66\%$, above untrained base $124/164$) versus $119/164$ ($72.56\%$) for \textsc{WONM v3} (exact McNemar $p=0.0755$), despite growing $\sum_\ell \|B_\ell\|_F$ to $175.0$ vs $100.7$. Meanwhile, $10\times$ Online EWC leads Round-3 OSS-53 Micro NLL ($1.5369$ vs $1.5856$) and ties \textsc{WONM v3} on GSM8K ($95/100$), while both nested-orthogonal methods outperform Naive ($110/164$ HE, $91/100$ GSM, $2.0769$ OSS-53).
+
+\subsection{Pure-BF16 Dense Scaling and 35B MoE + Gated DeltaNet Control}
+\label{sec:scaling}
+Table~\ref{tab:bf16-scaling} validates pure-BF16 scaling with native \texttt{torch.optim.AdamW} across dense $8\text{B}$ and $14\text{B}$ models (seed~42) and a $35\text{B}$ sparse MoE + Gated DeltaNet~\citep{yang2025gateddeltanet} checkpoint (\texttt{Qwen/Qwen4-35B-A3B}, pinned local revision \texttt{c06f0c19}; local checkpoint inventory in the training summaries logs $40$ decoder layers [$30$ linear-attention, $10$ self-attention] and $256$ routed experts with $8$ active per token) trained on a single $128\,\text{GB}$ DGX Spark GB10.
+
+On pure-BF16 \texttt{Qwen/Qwen3-8B}, \texttt{4d} ($133/164$) gains $+6.10\,\text{pp}$ over \texttt{4a} ($123/164$, $p=0.0414$) and achieves the lowest OSS-53 Micro NLL ($1.1343$) while tying \texttt{4c} and \texttt{4e} on GSM8K ($98/100$); \texttt{4c} reaches $134/164$ HumanEval (matching base). On pure-BF16 \texttt{Qwen/Qwen3-14B}, \texttt{4d} ($136/164$) vs \texttt{4a} ($133/164$, $+1.83\,\text{pp}$, $p=0.5811$) is not statistically distinguishable, and \texttt{4c} leads HumanEval at $142/164$ (with \texttt{4e} at $138/164$), while \texttt{4d} attains the lowest OSS-53 Micro NLL ($1.0701$) and highest diff-token top-1 accuracy ($76.34\%$). We therefore interpret the dense $14\text{B}$ result strictly as demonstrating feasibility at scale rather than superiority on HumanEval.
+
+On \texttt{Qwen/Qwen4-35B-A3B} (December~7 candidate, separate from later model iterations), both arms trained for $76$ optimizer steps ($76$ SFT and $28$ DPO updates) over $310$ adapted modules ($150$ linear attention, $40$ self-attention, $120$ shared MLP; $620$ trainable tensors, $80$ frozen router tensors) with identical base revision (\texttt{c06f0c19}) and equal prepared counts ($136$ SFT examples, $15$ DPO pairs, $54$ SFT examples skipped for truncation; equal counts alone do not certify identical example ordering). Both training summaries initially recorded \texttt{promoted: false} after embedded evaluation failures (no fresh report created for \textsc{WONM v3}; unavailable sandbox for Naive). Subsequent standalone Docker-verified retention evaluations matched each adapter's SHA-256 digest (\texttt{81426da0} vs \texttt{9fff6e80}), base revision, case-ID digests, and scorer configuration with zero infrastructure errors (aggregate-only reports, $0$ ledger rows; no separate post-eval promotion event is recorded). Relative to base ($150/164 = 91.46\%$ HE, $97/100$ GSM), \textsc{WONM v3} scores $149/164$ ($90.85\%$, $-0.61\,\text{pp}$, \textbf{passing} the $\le 1.0\,\text{pp}$ gate) and $98/100$ GSM, whereas Naive AdamW scores $148/164$ ($90.24\%$, $-1.22\,\text{pp}$, \textbf{failing} the gate) and $98/100$ GSM. Because a net difference of one solved item yields exact two-sided McNemar $p=1.0$ for any paired binary table, this establishes a valid threshold gate outcome and scaling feasibility, not statistical evidence of superiority. Storing consolidated weights in float32 yields pre-cast residual $1.10\times 10^{-16}$, scale-normalized gate residual $1.21\times 10^{-8}$, and raw displacement residual $2.27\times 10^{-5}$ (Table~\ref{tab:bf16-scaling}).
+
+\section{Related Work and Limitations}
+\label{sec:limitations}
+\paragraph{Related Work.}
+Parameter-importance regularization (EWC~\citep{kirkpatrick2017ewc} and Online EWC~\citep{schwarz2018onlineewc}) constrains high-importance weights quadratically, while KL penalties~\citep{ouyang2022instructgpt} regularize output distributions on training prompts. Subspace-projection methods (OGD~\citep{farajtabar2020ogd}, GPM~\citep{saha2021gpm}, and O-LoRA~\citep{wang2023olora}) restrict gradient or adapter subspaces to reduce cross-task interference. Our results complement this literature by analyzing exact right-acting per-factor LoRA displacement projection under AdamW~\citep{loshchilov2019adamw} and QLoRA~\citep{dettmers2023qlora}, showing both where pairing with diagonal importance regularization helps substantially (\texttt{R1-Llama-8B}) and where standalone importance regularization or pure projection remains competitive or superior (\texttt{Qwen3-4B}, \texttt{Qwen3-8B}, \texttt{Qwen3-14B}).
+
+\paragraph{Limitations and Scope.}
+We separate limitations into four categories:
+\begin{enumerate}
+  \item \emph{Formal assumptions and factor-product gap.} Theorem~\ref{thm:wonm-subspace} covers exact rational additive updates on orthogonal bases; it does not eliminate the first-order LoRA product cross-term $V A_0 Q_A$ in Eq.~\eqref{eq:product-drift}, finite-rank truncation loss, or floating-point rounding. Measuring layer-output drift and effective product action directly on protected inputs remains future work.
+  \item \emph{Precision, optimizer, and architecture confounds.} On Colab L4 BF16 \texttt{R1-Llama-8B}, \texttt{4a/4c/4d/4e/4g} ran native \texttt{AdamW} whereas \texttt{4f/4h/4i} ran \texttt{PagedAdamW8bit}, confounding the BF16 four-arm interaction (though not the optimizer-matched \texttt{4d vs 4g} contrast); in Seq-3, the runner requests \texttt{PagedAdamW8bit} without logging the returned optimizer class in the receipt. We did not separately ablate Fisher damping ($\eta_{\mathrm{damp}}$) from anchor pull ($\lambda_{\mathrm{anc}}$), nor vary QK-Norm within a controlled backbone; hence the family-based non-QK vs QK-Norm grouping is exploratory. All Colab L4 and dense DGX Spark runs use fixed seed~42; on $35\text{B}$, measured gate reports certify evaluation seed~42 while training seed is not independently certified by the training summaries.
+  \item \emph{Statistical inference.} Task-level sign-flip tests assume independent symmetric per-item signs conditional on observed checkpoints and are unadjusted across exploratory contrasts; because canonical \texttt{4d} and the highlighted \texttt{R1-Llama-8B} NF4 \texttt{4d vs 4a} contrast were selected after observing outcomes, post-selection and multiplicity caveats apply to the highlighted contrast as well. OSS-53 contains $53$ tasks clustered across $48$ repositories ($44$ unseen), introducing within-repository correlation. The $35\text{B}$ gate reports are aggregate-only ($0$ per-item ledger rows) and statistically uninformative ($p=1.0$).
+  \item \emph{Proxy outcomes and memory telemetry.} Held-out OSS-53 evaluates teacher-forced patch token NLL and top-1 accuracy rather than container-executed patch pass rates, and DPO-7 is an in-sample diagnostic over $3$ training task IDs. Across the $48$ core RTX~3060 receipts, PyTorch peak allocated CUDA memory stays at or below $10.63\,\text{GiB}$ and peak reserved memory reaches $13.55\,\text{GiB}$ (exceeding $12\,\text{GiB}$ reserved on $12/48$ runs); these allocator counters do not identify the underlying paging mechanism or establish physical VRAM residency.
+\end{enumerate}
+
+\section{Reproducibility and Artifact Provenance}
+All Lean~4.36.0 proof files, the standalone verification script, the receipt-bound builder (\texttt{build\_paper1\_wonm\_v3.py}), the $105$ SHA-256 checksummed GPU evaluation receipts across all eight experimental families, four summary analysis JSON files, and both $35\text{B}$ training summaries are packaged in a self-contained archival bundle with a root \texttt{SHA256SUMS.txt} manifest. We disclose four provenance details explicitly: (i) $8$ legacy receipts in the early \texttt{R1-Qwen-7B} and \texttt{Qwen3-4B} directories contain null \texttt{runner\_sha256} and \texttt{base\_revision} fields; (ii) runtime full-file hashes of \texttt{verified\_sft.jsonl} and \texttt{paired\_dpo.jsonl} are logged for all $10$ dense Spark BF16 receipts, while coverage is incomplete for earlier cohorts (archive checksums establish the identity of the distributed copies); (iii) among the $103$ non-gate receipts, \texttt{eval\_retention\_sha256} records an earlier unavailable helper revision (\texttt{5abae2eb}) on $72$ receipts, the shipped \texttt{lever\_b/eval\_retention.py} digest (\texttt{d60cac2a}) on $17$ receipts, and null on $14$ receipts; and (iv) public archival receipts remove embedded \texttt{rendered\_prompt\_samples} text excerpts and neutralize local host path strings while retaining all numeric metrics, per-item boolean outcomes, case-ID digests, and an auditable raw-to-public SHA-256 map (\texttt{sanitization\_digest\_map.json}). Offline regeneration from the archival bundle reproduces all verification manifests, tables, figures, compiled PDF, and Lean~4 proofs using preinstalled Python~3.10+, TeX (\texttt{amsmath}, \texttt{booktabs}, \texttt{pgfplots}, \texttt{natbib}), and Lean~4.36.0 toolchains, whereas re-executing GPU training or original fixed summary analyses requires external model weights, Docker sandboxes, and additional dependencies documented in the bundle \texttt{README.md}.
+
+\clearpage
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\end{document}

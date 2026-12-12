@@ -1,0 +1,2907 @@
+{
+  "adapter": {
+    "adapter_dir": "<ABLATION_ROOT>/results_deepseek_r1_7b_nf4/adapters/arm3_wonm_v3_sft_dpo/candidate_adapter",
+    "adapter_id": "results_deepseek_r1_7b_nf4_arm3_wonm_v3_sft_dpo",
+    "adapter_sha256": "7fc65d2eddec79d89bdac1d4e1ba834a9bd14c3f82ef56a4f71f699e036eb7d2",
+    "final_lora_norms": {
+      "lora_A": {
+        "count": 196,
+        "max": 2.323494,
+        "mean": 2.312032,
+        "min": 2.300447,
+        "total": 453.158183
+      },
+      "lora_B": {
+        "count": 196,
+        "max": 0.313126,
+        "mean": 0.098518,
+        "min": 0.028331,
+        "total": 19.309541
+      }
+    }
+  },
+  "arm_name": "arm3_wonm_v3_sft_dpo",
+  "arm_spec": {
+    "dpo_beta": 0.5,
+    "dpo_kl_scale": 0.1,
+    "grad_accum": 4,
+    "lr": 5e-05,
+    "name": "arm3_wonm_v3_sft_dpo",
+    "steps": 30,
+    "use_dpo": true,
+    "use_wonm": true
+  },
+  "cuda_memory": {
+    "arm_peak_allocated_gib": 8.2883,
+    "arm_peak_reserved_gib": 11.3164,
+    "final_snapshot": {
+      "cuda_allocated_bytes": 5775921664,
+      "cuda_allocated_gib": 5.3792,
+      "cuda_available": true,
+      "cuda_max_allocated_bytes": 8899522048,
+      "cuda_max_allocated_gib": 8.2883,
+      "cuda_max_reserved_bytes": 12150898688,
+      "cuda_max_reserved_gib": 11.3164,
+      "cuda_reserved_bytes": 12150898688,
+      "cuda_reserved_gib": 11.3164,
+      "is_cuda_measured": true,
+      "phase": "end_arm3_wonm_v3_sft_dpo",
+      "proc_meminfo_available": true,
+      "system_available_gib": 9.4387,
+      "system_free_gib": 0.3172,
+      "system_total_gib": 15.1668,
+      "system_used_gib": 5.7281,
+      "timestamp_utc": "2026-12-05T23:27:55.977010+00:00"
+    }
+  },
+  "data_provenance": {
+    "dpo_count": 7,
+    "gsm8k_case_ids_sha256": "d8340023b2d28c6f7febf5214074917532e178db55542466400164b6cdd70b88",
+    "heldout_oss_count": 53,
+    "humaneval_case_ids_sha256": "2d255328db19006f04c2bc037b721b055908c5260943de2bf0a9caebc763128e",
+    "sft_count": 40,
+    "train_heldout_overlap": 0,
+    "train_unique_task_ids": 25
+  },
+  "disable_thinking": true,
+  "environment": {
+    "cuda": "13.2",
+    "gpu_name": "NVIDIA GeForce RTX 3060",
+    "gpu_total_vram_gib": 11.9995,
+    "host": "DESKTOP-1GG465Q",
+    "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+    "torch": "2.15.0+cu132"
+  },
+  "eval_dpo_7": {
+    "implicit_reward_win_count": 7,
+    "mean_implicit_reward_margin": 73.7745,
+    "mean_logprob_win_count": 6,
+    "mean_tok_logprob_margin": 0.158793,
+    "n_pairs": 7,
+    "per_pair": [
+      {
+        "chosen_tokens": 633,
+        "failure_contrast": "both_tests_failed",
+        "implicit_reward_margin": 76.1224,
+        "mean_tok_logprob_margin": 0.374176,
+        "pi_chosen_sum": -683.707,
+        "pi_rejected_sum": -1151.791,
+        "preferred_by_implicit_reward": true,
+        "preferred_by_mean_logprob": true,
+        "ref_chosen_sum": -767.0365,
+        "ref_rejected_sum": -1158.998,
+        "rejected_tokens": 792,
+        "task_id": "oss_go_0014_0b940e19"
+      },
+      {
+        "chosen_tokens": 350,
+        "failure_contrast": "both_tests_failed",
+        "implicit_reward_margin": 51.773,
+        "mean_tok_logprob_margin": -0.179031,
+        "pi_chosen_sum": -476.0175,
+        "pi_rejected_sum": -370.84,
+        "preferred_by_implicit_reward": true,
+        "preferred_by_mean_logprob": false,
+        "ref_chosen_sum": -541.444,
+        "ref_rejected_sum": -384.4936,
+        "rejected_tokens": 314,
+        "task_id": "oss_go_0049_6258dceb"
+      },
+      {
+        "chosen_tokens": 600,
+        "failure_contrast": "both_tests_failed",
+        "implicit_reward_margin": 52.2708,
+        "mean_tok_logprob_margin": 0.082198,
+        "pi_chosen_sum": -470.9641,
+        "pi_rejected_sum": -431.8348,
+        "preferred_by_implicit_reward": true,
+        "preferred_by_mean_logprob": true,
+        "ref_chosen_sum": -541.2505,
+        "ref_rejected_sum": -449.8504,
+        "rejected_tokens": 498,
+        "task_id": "oss_go_0030_76119086"
+      },
+      {
+        "chosen_tokens": 633,
+        "failure_contrast": "both_tests_failed",
+        "implicit_reward_margin": 87.8748,
+        "mean_tok_logprob_margin": 0.389418,
+        "pi_chosen_sum": -683.707,
+        "pi_rejected_sum": -924.3303,
+        "preferred_by_implicit_reward": true,
+        "preferred_by_mean_logprob": true,
+        "ref_chosen_sum": -767.0365,
+        "ref_rejected_sum": -919.785,
+        "rejected_tokens": 629,
+        "task_id": "oss_go_0014_0b940e19"
+      },
+      {
+        "chosen_tokens": 575,
+        "failure_contrast": "both_tests_failed",
+        "implicit_reward_margin": 54.104,
+        "mean_tok_logprob_margin": 0.076285,
+        "pi_chosen_sum": -635.2219,
+        "pi_rejected_sum": -370.84,
+        "preferred_by_implicit_reward": true,
+        "preferred_by_mean_logprob": true,
+        "ref_chosen_sum": -702.9795,
+        "ref_rejected_sum": -384.4936,
+        "rejected_tokens": 314,
+        "task_id": "oss_go_0049_6258dceb"
+      },
+      {
+        "chosen_tokens": 513,
+        "failure_contrast": "both_tests_failed",
+        "implicit_reward_margin": 103.0144,
+        "mean_tok_logprob_margin": 0.191873,
+        "pi_chosen_sum": -655.4349,
+        "pi_rejected_sum": -924.3303,
+        "preferred_by_implicit_reward": true,
+        "preferred_by_mean_logprob": true,
+        "ref_chosen_sum": -753.9039,
+        "ref_rejected_sum": -919.785,
+        "rejected_tokens": 629,
+        "task_id": "oss_go_0014_0b940e19"
+      },
+      {
+        "chosen_tokens": 513,
+        "failure_contrast": "both_tests_failed",
+        "implicit_reward_margin": 91.262,
+        "mean_tok_logprob_margin": 0.176631,
+        "pi_chosen_sum": -655.4349,
+        "pi_rejected_sum": -1151.791,
+        "preferred_by_implicit_reward": true,
+        "preferred_by_mean_logprob": true,
+        "ref_chosen_sum": -753.9039,
+        "ref_rejected_sum": -1158.998,
+        "rejected_tokens": 792,
+        "task_id": "oss_go_0014_0b940e19"
+      }
+    ]
+  },
+  "eval_gsm8k_100": {
+    "mean_gen_tokens": 250.4,
+    "passed": 80,
+    "pct": 80.0,
+    "per_item": [
+      {
+        "gen_tokens": 236,
+        "gold": "18",
+        "idx": 0,
+        "passed": true,
+        "pred": "18"
+      },
+      {
+        "gen_tokens": 163,
+        "gold": "3",
+        "idx": 1,
+        "passed": true,
+        "pred": "3"
+      },
+      {
+        "gen_tokens": 179,
+        "gold": "70000",
+        "idx": 2,
+        "passed": true,
+        "pred": "70000"
+      },
+      {
+        "gen_tokens": 87,
+        "gold": "540",
+        "idx": 3,
+        "passed": true,
+        "pred": "540"
+      },
+      {
+        "gen_tokens": 220,
+        "gold": "20",
+        "idx": 4,
+        "passed": false,
+        "pred": "140"
+      },
+      {
+        "gen_tokens": 166,
+        "gold": "64",
+        "idx": 5,
+        "passed": true,
+        "pred": "64"
+      },
+      {
+        "gen_tokens": 219,
+        "gold": "260",
+        "idx": 6,
+        "passed": true,
+        "pred": "260"
+      },
+      {
+        "gen_tokens": 412,
+        "gold": "160",
+        "idx": 7,
+        "passed": true,
+        "pred": "160"
+      },
+      {
+        "gen_tokens": 512,
+        "gold": "45",
+        "idx": 8,
+        "passed": false,
+        "pred": "120"
+      },
+      {
+        "gen_tokens": 210,
+        "gold": "460",
+        "idx": 9,
+        "passed": true,
+        "pred": "460"
+      },
+      {
+        "gen_tokens": 253,
+        "gold": "366",
+        "idx": 10,
+        "passed": true,
+        "pred": "366"
+      },
+      {
+        "gen_tokens": 124,
+        "gold": "694",
+        "idx": 11,
+        "passed": true,
+        "pred": "694"
+      },
+      {
+        "gen_tokens": 235,
+        "gold": "13",
+        "idx": 12,
+        "passed": false,
+        "pred": "12"
+      },
+      {
+        "gen_tokens": 390,
+        "gold": "18",
+        "idx": 13,
+        "passed": true,
+        "pred": "18"
+      },
+      {
+        "gen_tokens": 467,
+        "gold": "60",
+        "idx": 14,
+        "passed": true,
+        "pred": "60"
+      },
+      {
+        "gen_tokens": 474,
+        "gold": "125",
+        "idx": 15,
+        "passed": false,
+        "pred": "8096"
+      },
+      {
+        "gen_tokens": 295,
+        "gold": "230",
+        "idx": 16,
+        "passed": true,
+        "pred": "230"
+      },
+      {
+        "gen_tokens": 154,
+        "gold": "57500",
+        "idx": 17,
+        "passed": false,
+        "pred": "36500"
+      },
+      {
+        "gen_tokens": 180,
+        "gold": "7",
+        "idx": 18,
+        "passed": true,
+        "pred": "7"
+      },
+      {
+        "gen_tokens": 453,
+        "gold": "6",
+        "idx": 19,
+        "passed": true,
+        "pred": "6"
+      },
+      {
+        "gen_tokens": 500,
+        "gold": "15",
+        "idx": 20,
+        "passed": true,
+        "pred": "15"
+      },
+      {
+        "gen_tokens": 338,
+        "gold": "14",
+        "idx": 21,
+        "passed": false,
+        "pred": "2"
+      },
+      {
+        "gen_tokens": 117,
+        "gold": "7",
+        "idx": 22,
+        "passed": true,
+        "pred": "7"
+      },
+      {
+        "gen_tokens": 116,
+        "gold": "8",
+        "idx": 23,
+        "passed": true,
+        "pred": "8"
+      },
+      {
+        "gen_tokens": 269,
+        "gold": "26",
+        "idx": 24,
+        "passed": true,
+        "pred": "26"
+      },
+      {
+        "gen_tokens": 240,
+        "gold": "2",
+        "idx": 25,
+        "passed": true,
+        "pred": "2"
+      },
+      {
+        "gen_tokens": 194,
+        "gold": "243",
+        "idx": 26,
+        "passed": true,
+        "pred": "243"
+      },
+      {
+        "gen_tokens": 185,
+        "gold": "16",
+        "idx": 27,
+        "passed": true,
+        "pred": "16"
+      },
+      {
+        "gen_tokens": 266,
+        "gold": "25",
+        "idx": 28,
+        "passed": true,
+        "pred": "25"
+      },
+      {
+        "gen_tokens": 208,
+        "gold": "104",
+        "idx": 29,
+        "passed": true,
+        "pred": "104"
+      },
+      {
+        "gen_tokens": 378,
+        "gold": "109",
+        "idx": 30,
+        "passed": true,
+        "pred": "109"
+      },
+      {
+        "gen_tokens": 318,
+        "gold": "80",
+        "idx": 31,
+        "passed": true,
+        "pred": "80"
+      },
+      {
+        "gen_tokens": 148,
+        "gold": "35",
+        "idx": 32,
+        "passed": true,
+        "pred": "35"
+      },
+      {
+        "gen_tokens": 349,
+        "gold": "70",
+        "idx": 33,
+        "passed": true,
+        "pred": "70"
+      },
+      {
+        "gen_tokens": 160,
+        "gold": "23",
+        "idx": 34,
+        "passed": true,
+        "pred": "23"
+      },
+      {
+        "gen_tokens": 118,
+        "gold": "9",
+        "idx": 35,
+        "passed": false,
+        "pred": "5"
+      },
+      {
+        "gen_tokens": 138,
+        "gold": "75",
+        "idx": 36,
+        "passed": true,
+        "pred": "75"
+      },
+      {
+        "gen_tokens": 403,
+        "gold": "2",
+        "idx": 37,
+        "passed": true,
+        "pred": "2"
+      },
+      {
+        "gen_tokens": 226,
+        "gold": "10",
+        "idx": 38,
+        "passed": true,
+        "pred": "10"
+      },
+      {
+        "gen_tokens": 436,
+        "gold": "18",
+        "idx": 39,
+        "passed": true,
+        "pred": "18"
+      },
+      {
+        "gen_tokens": 177,
+        "gold": "8",
+        "idx": 40,
+        "passed": true,
+        "pred": "8"
+      },
+      {
+        "gen_tokens": 313,
+        "gold": "200",
+        "idx": 41,
+        "passed": true,
+        "pred": "200"
+      },
+      {
+        "gen_tokens": 263,
+        "gold": "26",
+        "idx": 42,
+        "passed": false,
+        "pred": "36"
+      },
+      {
+        "gen_tokens": 512,
+        "gold": "48",
+        "idx": 43,
+        "passed": false,
+        "pred": "125"
+      },
+      {
+        "gen_tokens": 265,
+        "gold": "20",
+        "idx": 44,
+        "passed": true,
+        "pred": "20"
+      },
+      {
+        "gen_tokens": 250,
+        "gold": "104",
+        "idx": 45,
+        "passed": true,
+        "pred": "104"
+      },
+      {
+        "gen_tokens": 245,
+        "gold": "163",
+        "idx": 46,
+        "passed": true,
+        "pred": "163"
+      },
+      {
+        "gen_tokens": 314,
+        "gold": "800",
+        "idx": 47,
+        "passed": true,
+        "pred": "800"
+      },
+      {
+        "gen_tokens": 164,
+        "gold": "8",
+        "idx": 48,
+        "passed": true,
+        "pred": "8"
+      },
+      {
+        "gen_tokens": 137,
+        "gold": "30",
+        "idx": 49,
+        "passed": true,
+        "pred": "30"
+      },
+      {
+        "gen_tokens": 254,
+        "gold": "294",
+        "idx": 50,
+        "passed": true,
+        "pred": "294"
+      },
+      {
+        "gen_tokens": 191,
+        "gold": "5",
+        "idx": 51,
+        "passed": true,
+        "pred": "5"
+      },
+      {
+        "gen_tokens": 298,
+        "gold": "15",
+        "idx": 52,
+        "passed": true,
+        "pred": "15"
+      },
+      {
+        "gen_tokens": 442,
+        "gold": "40",
+        "idx": 53,
+        "passed": true,
+        "pred": "40"
+      },
+      {
+        "gen_tokens": 512,
+        "gold": "40",
+        "idx": 54,
+        "passed": false,
+        "pred": "7"
+      },
+      {
+        "gen_tokens": 110,
+        "gold": "14",
+        "idx": 55,
+        "passed": true,
+        "pred": "14"
+      },
+      {
+        "gen_tokens": 227,
+        "gold": "3",
+        "idx": 56,
+        "passed": true,
+        "pred": "3"
+      },
+      {
+        "gen_tokens": 311,
+        "gold": "83",
+        "idx": 57,
+        "passed": true,
+        "pred": "83"
+      },
+      {
+        "gen_tokens": 127,
+        "gold": "57",
+        "idx": 58,
+        "passed": false,
+        "pred": "54"
+      },
+      {
+        "gen_tokens": 231,
+        "gold": "187",
+        "idx": 59,
+        "passed": true,
+        "pred": "187"
+      },
+      {
+        "gen_tokens": 199,
+        "gold": "17",
+        "idx": 60,
+        "passed": true,
+        "pred": "17"
+      },
+      {
+        "gen_tokens": 143,
+        "gold": "1430",
+        "idx": 61,
+        "passed": true,
+        "pred": "1430"
+      },
+      {
+        "gen_tokens": 507,
+        "gold": "25000",
+        "idx": 62,
+        "passed": false,
+        "pred": "50833.33"
+      },
+      {
+        "gen_tokens": 188,
+        "gold": "1596",
+        "idx": 63,
+        "passed": true,
+        "pred": "1596"
+      },
+      {
+        "gen_tokens": 257,
+        "gold": "300",
+        "idx": 64,
+        "passed": true,
+        "pred": "300"
+      },
+      {
+        "gen_tokens": 101,
+        "gold": "36",
+        "idx": 65,
+        "passed": false,
+        "pred": "12"
+      },
+      {
+        "gen_tokens": 200,
+        "gold": "48",
+        "idx": 66,
+        "passed": true,
+        "pred": "48"
+      },
+      {
+        "gen_tokens": 232,
+        "gold": "595",
+        "idx": 67,
+        "passed": true,
+        "pred": "595"
+      },
+      {
+        "gen_tokens": 175,
+        "gold": "36",
+        "idx": 68,
+        "passed": true,
+        "pred": "36"
+      },
+      {
+        "gen_tokens": 263,
+        "gold": "60",
+        "idx": 69,
+        "passed": true,
+        "pred": "60"
+      },
+      {
+        "gen_tokens": 106,
+        "gold": "7425",
+        "idx": 70,
+        "passed": false,
+        "pred": "2925"
+      },
+      {
+        "gen_tokens": 163,
+        "gold": "60",
+        "idx": 71,
+        "passed": true,
+        "pred": "60"
+      },
+      {
+        "gen_tokens": 147,
+        "gold": "221",
+        "idx": 72,
+        "passed": true,
+        "pred": "221"
+      },
+      {
+        "gen_tokens": 261,
+        "gold": "255",
+        "idx": 73,
+        "passed": true,
+        "pred": "255"
+      },
+      {
+        "gen_tokens": 157,
+        "gold": "88",
+        "idx": 74,
+        "passed": true,
+        "pred": "88"
+      },
+      {
+        "gen_tokens": 364,
+        "gold": "60",
+        "idx": 75,
+        "passed": false,
+        "pred": "7.5"
+      },
+      {
+        "gen_tokens": 225,
+        "gold": "5",
+        "idx": 76,
+        "passed": true,
+        "pred": "5"
+      },
+      {
+        "gen_tokens": 322,
+        "gold": "100",
+        "idx": 77,
+        "passed": true,
+        "pred": "100"
+      },
+      {
+        "gen_tokens": 278,
+        "gold": "6",
+        "idx": 78,
+        "passed": true,
+        "pred": "6"
+      },
+      {
+        "gen_tokens": 118,
+        "gold": "70",
+        "idx": 79,
+        "passed": true,
+        "pred": "70"
+      },
+      {
+        "gen_tokens": 173,
+        "gold": "10",
+        "idx": 80,
+        "passed": true,
+        "pred": "10"
+      },
+      {
+        "gen_tokens": 175,
+        "gold": "17",
+        "idx": 81,
+        "passed": true,
+        "pred": "17"
+      },
+      {
+        "gen_tokens": 195,
+        "gold": "623",
+        "idx": 82,
+        "passed": true,
+        "pred": "623"
+      },
+      {
+        "gen_tokens": 80,
+        "gold": "600",
+        "idx": 83,
+        "passed": true,
+        "pred": "600"
+      },
+      {
+        "gen_tokens": 308,
+        "gold": "15",
+        "idx": 84,
+        "passed": true,
+        "pred": "15"
+      },
+      {
+        "gen_tokens": 103,
+        "gold": "44",
+        "idx": 85,
+        "passed": true,
+        "pred": "44"
+      },
+      {
+        "gen_tokens": 151,
+        "gold": "22",
+        "idx": 86,
+        "passed": true,
+        "pred": "22"
+      },
+      {
+        "gen_tokens": 512,
+        "gold": "9360",
+        "idx": 87,
+        "passed": false,
+        "pred": "10541"
+      },
+      {
+        "gen_tokens": 286,
+        "gold": "8000",
+        "idx": 88,
+        "passed": true,
+        "pred": "8000"
+      },
+      {
+        "gen_tokens": 240,
+        "gold": "24",
+        "idx": 89,
+        "passed": false,
+        "pred": "18"
+      },
+      {
+        "gen_tokens": 335,
+        "gold": "225",
+        "idx": 90,
+        "passed": true,
+        "pred": "225"
+      },
+      {
+        "gen_tokens": 233,
+        "gold": "28",
+        "idx": 91,
+        "passed": true,
+        "pred": "28"
+      },
+      {
+        "gen_tokens": 196,
+        "gold": "4",
+        "idx": 92,
+        "passed": false,
+        "pred": "3"
+      },
+      {
+        "gen_tokens": 312,
+        "gold": "36",
+        "idx": 93,
+        "passed": false,
+        "pred": "41.8"
+      },
+      {
+        "gen_tokens": 291,
+        "gold": "348",
+        "idx": 94,
+        "passed": true,
+        "pred": "348"
+      },
+      {
+        "gen_tokens": 176,
+        "gold": "40",
+        "idx": 95,
+        "passed": true,
+        "pred": "40"
+      },
+      {
+        "gen_tokens": 108,
+        "gold": "3",
+        "idx": 96,
+        "passed": true,
+        "pred": "3"
+      },
+      {
+        "gen_tokens": 343,
+        "gold": "12",
+        "idx": 97,
+        "passed": true,
+        "pred": "12"
+      },
+      {
+        "gen_tokens": 389,
+        "gold": "5",
+        "idx": 98,
+        "passed": true,
+        "pred": "5"
+      },
+      {
+        "gen_tokens": 151,
+        "gold": "58",
+        "idx": 99,
+        "passed": false,
+        "pred": "40"
+      }
+    ],
+    "total": 100,
+    "total_elapsed_s": 303.41
+  },
+  "eval_heldout_oss_53": {
+    "elapsed_s": 42.65,
+    "macro_added_nll": 1.73214,
+    "macro_added_top1_acc_pct": 68.1891,
+    "macro_nll": 1.704881,
+    "macro_top1_acc_pct": 67.9423,
+    "micro_added_nll": 1.751259,
+    "micro_added_top1_acc_pct": 68.7487,
+    "micro_nll": 1.726959,
+    "micro_perplexity": 5.6235,
+    "micro_top1_acc_pct": 67.9327,
+    "n_tasks": 53,
+    "per_item": [
+      {
+        "added_nll": 1.405402,
+        "added_top1_acc": 0.700855,
+        "language": "c_cpp",
+        "n_added_tokens": 117,
+        "n_tokens": 393,
+        "nll": 1.507648,
+        "task_id": "oss_c_cpp_0001_60ff122e",
+        "top1_acc": 0.687023
+      },
+      {
+        "added_nll": 0.764778,
+        "added_top1_acc": 0.829114,
+        "language": "c_cpp",
+        "n_added_tokens": 158,
+        "n_tokens": 488,
+        "nll": 1.339096,
+        "task_id": "oss_c_cpp_0029_f1dc92b9",
+        "top1_acc": 0.711066
+      },
+      {
+        "added_nll": 2.255407,
+        "added_top1_acc": 0.549296,
+        "language": "go",
+        "n_added_tokens": 71,
+        "n_tokens": 186,
+        "nll": 1.856876,
+        "task_id": "oss_go_0006_39e0b132",
+        "top1_acc": 0.645161
+      },
+      {
+        "added_nll": 2.349241,
+        "added_top1_acc": 0.608974,
+        "language": "go",
+        "n_added_tokens": 156,
+        "n_tokens": 286,
+        "nll": 1.870711,
+        "task_id": "oss_go_0008_176b043b",
+        "top1_acc": 0.685315
+      },
+      {
+        "added_nll": 1.81931,
+        "added_top1_acc": 0.751592,
+        "language": "go",
+        "n_added_tokens": 157,
+        "n_tokens": 467,
+        "nll": 2.108686,
+        "task_id": "oss_go_0010_7422068a",
+        "top1_acc": 0.678801
+      },
+      {
+        "added_nll": 1.857769,
+        "added_top1_acc": 0.718266,
+        "language": "go",
+        "n_added_tokens": 323,
+        "n_tokens": 1152,
+        "nll": 1.48385,
+        "task_id": "oss_go_0013_0321af96",
+        "top1_acc": 0.750868
+      },
+      {
+        "added_nll": 2.78271,
+        "added_top1_acc": 0.568507,
+        "language": "go",
+        "n_added_tokens": 489,
+        "n_tokens": 1152,
+        "nll": 2.174957,
+        "task_id": "oss_go_0017_2569b42b",
+        "top1_acc": 0.647569
+      },
+      {
+        "added_nll": 0.507487,
+        "added_top1_acc": 0.852941,
+        "language": "go",
+        "n_added_tokens": 34,
+        "n_tokens": 173,
+        "nll": 1.849315,
+        "task_id": "oss_go_0021_1ecddd43",
+        "top1_acc": 0.67052
+      },
+      {
+        "added_nll": 3.923624,
+        "added_top1_acc": 0.458333,
+        "language": "go",
+        "n_added_tokens": 48,
+        "n_tokens": 169,
+        "nll": 2.476846,
+        "task_id": "oss_go_0024_24e4563a",
+        "top1_acc": 0.591716
+      },
+      {
+        "added_nll": 1.662558,
+        "added_top1_acc": 0.65493,
+        "language": "go",
+        "n_added_tokens": 142,
+        "n_tokens": 427,
+        "nll": 2.053225,
+        "task_id": "oss_go_0025_890ca597",
+        "top1_acc": 0.615925
+      },
+      {
+        "added_nll": 1.981659,
+        "added_top1_acc": 0.574074,
+        "language": "go",
+        "n_added_tokens": 54,
+        "n_tokens": 223,
+        "nll": 2.220636,
+        "task_id": "oss_go_0028_1991f15b",
+        "top1_acc": 0.587444
+      },
+      {
+        "added_nll": 2.692252,
+        "added_top1_acc": 0.438776,
+        "language": "go",
+        "n_added_tokens": 98,
+        "n_tokens": 272,
+        "nll": 2.016432,
+        "task_id": "oss_go_0031_d67f4185",
+        "top1_acc": 0.580882
+      },
+      {
+        "added_nll": 2.231575,
+        "added_top1_acc": 0.645161,
+        "language": "go",
+        "n_added_tokens": 186,
+        "n_tokens": 515,
+        "nll": 2.26242,
+        "task_id": "oss_go_0032_3822494d",
+        "top1_acc": 0.621359
+      },
+      {
+        "added_nll": 1.905168,
+        "added_top1_acc": 0.675159,
+        "language": "go",
+        "n_added_tokens": 314,
+        "n_tokens": 484,
+        "nll": 1.891024,
+        "task_id": "oss_go_0036_edcf3c88",
+        "top1_acc": 0.665289
+      },
+      {
+        "added_nll": 2.724717,
+        "added_top1_acc": 0.527778,
+        "language": "go",
+        "n_added_tokens": 72,
+        "n_tokens": 213,
+        "nll": 2.495718,
+        "task_id": "oss_go_0039_a9ede66a",
+        "top1_acc": 0.56338
+      },
+      {
+        "added_nll": 1.957097,
+        "added_top1_acc": 0.676,
+        "language": "go",
+        "n_added_tokens": 750,
+        "n_tokens": 1152,
+        "nll": 1.999013,
+        "task_id": "oss_go_0040_54ec431f",
+        "top1_acc": 0.653646
+      },
+      {
+        "added_nll": 1.500085,
+        "added_top1_acc": 0.761658,
+        "language": "go",
+        "n_added_tokens": 386,
+        "n_tokens": 1152,
+        "nll": 1.803199,
+        "task_id": "oss_go_0042_c893aa57",
+        "top1_acc": 0.692708
+      },
+      {
+        "added_nll": 1.029442,
+        "added_top1_acc": 0.826923,
+        "language": "go",
+        "n_added_tokens": 52,
+        "n_tokens": 280,
+        "nll": 1.204616,
+        "task_id": "oss_go_0043_c65d435b",
+        "top1_acc": 0.771429
+      },
+      {
+        "added_nll": 2.569175,
+        "added_top1_acc": 0.570552,
+        "language": "go",
+        "n_added_tokens": 163,
+        "n_tokens": 417,
+        "nll": 1.836418,
+        "task_id": "oss_go_0044_2e9625d6",
+        "top1_acc": 0.66187
+      },
+      {
+        "added_nll": 1.061729,
+        "added_top1_acc": 0.75,
+        "language": "go",
+        "n_added_tokens": 20,
+        "n_tokens": 177,
+        "nll": 1.366996,
+        "task_id": "oss_go_0046_49458d60",
+        "top1_acc": 0.762712
+      },
+      {
+        "added_nll": 1.239023,
+        "added_top1_acc": 0.764493,
+        "language": "go",
+        "n_added_tokens": 276,
+        "n_tokens": 859,
+        "nll": 1.594184,
+        "task_id": "oss_go_0048_5f636f9d",
+        "top1_acc": 0.701979
+      },
+      {
+        "added_nll": 1.279846,
+        "added_top1_acc": 0.762712,
+        "language": "go",
+        "n_added_tokens": 59,
+        "n_tokens": 158,
+        "nll": 1.274052,
+        "task_id": "oss_go_0051_91b65fa0",
+        "top1_acc": 0.727848
+      },
+      {
+        "added_nll": 2.249689,
+        "added_top1_acc": 0.57377,
+        "language": "go",
+        "n_added_tokens": 61,
+        "n_tokens": 196,
+        "nll": 1.272113,
+        "task_id": "oss_go_0052_5dae3adb",
+        "top1_acc": 0.739796
+      },
+      {
+        "added_nll": 1.428618,
+        "added_top1_acc": 0.666667,
+        "language": "go",
+        "n_added_tokens": 39,
+        "n_tokens": 211,
+        "nll": 1.860904,
+        "task_id": "oss_go_0053_7c1dfd99",
+        "top1_acc": 0.620853
+      },
+      {
+        "added_nll": 1.869213,
+        "added_top1_acc": 0.711111,
+        "language": "go",
+        "n_added_tokens": 135,
+        "n_tokens": 811,
+        "nll": 1.452623,
+        "task_id": "oss_go_0055_4daee87d",
+        "top1_acc": 0.766954
+      },
+      {
+        "added_nll": 1.240509,
+        "added_top1_acc": 0.774411,
+        "language": "go",
+        "n_added_tokens": 594,
+        "n_tokens": 1152,
+        "nll": 1.343354,
+        "task_id": "oss_go_0057_f31377fc",
+        "top1_acc": 0.758681
+      },
+      {
+        "added_nll": 0.917654,
+        "added_top1_acc": 0.828402,
+        "language": "javascript",
+        "n_added_tokens": 338,
+        "n_tokens": 741,
+        "nll": 1.142885,
+        "task_id": "oss_javascript_0126_ab3dc88b",
+        "top1_acc": 0.77058
+      },
+      {
+        "added_nll": 2.800359,
+        "added_top1_acc": 0.52,
+        "language": "javascript",
+        "n_added_tokens": 25,
+        "n_tokens": 169,
+        "nll": 1.560851,
+        "task_id": "oss_javascript_0133_32b56d3f",
+        "top1_acc": 0.733728
+      },
+      {
+        "added_nll": 1.47193,
+        "added_top1_acc": 0.712766,
+        "language": "javascript",
+        "n_added_tokens": 94,
+        "n_tokens": 409,
+        "nll": 2.013307,
+        "task_id": "oss_javascript_0160_6002b2ed",
+        "top1_acc": 0.625917
+      },
+      {
+        "added_nll": 2.884104,
+        "added_top1_acc": 0.509804,
+        "language": "javascript",
+        "n_added_tokens": 102,
+        "n_tokens": 230,
+        "nll": 2.239068,
+        "task_id": "oss_javascript_0162_f94ee0b6",
+        "top1_acc": 0.617391
+      },
+      {
+        "added_nll": 1.74719,
+        "added_top1_acc": 0.664596,
+        "language": "javascript",
+        "n_added_tokens": 161,
+        "n_tokens": 436,
+        "nll": 1.910149,
+        "task_id": "oss_javascript_0181_75c12c6f",
+        "top1_acc": 0.62844
+      },
+      {
+        "added_nll": 0.149687,
+        "added_top1_acc": 0.956522,
+        "language": "php",
+        "n_added_tokens": 23,
+        "n_tokens": 165,
+        "nll": 0.727629,
+        "task_id": "oss_php_0245_0db83d41",
+        "top1_acc": 0.824242
+      },
+      {
+        "added_nll": 0.307994,
+        "added_top1_acc": 0.866667,
+        "language": "php",
+        "n_added_tokens": 30,
+        "n_tokens": 162,
+        "nll": 0.532366,
+        "task_id": "oss_php_0276_ef4a9a55",
+        "top1_acc": 0.888889
+      },
+      {
+        "added_nll": 1.335906,
+        "added_top1_acc": 0.707483,
+        "language": "php",
+        "n_added_tokens": 147,
+        "n_tokens": 472,
+        "nll": 1.384949,
+        "task_id": "oss_php_0284_996adcfc",
+        "top1_acc": 0.711864
+      },
+      {
+        "added_nll": 2.358838,
+        "added_top1_acc": 0.534483,
+        "language": "python",
+        "n_added_tokens": 116,
+        "n_tokens": 303,
+        "nll": 1.666025,
+        "task_id": "oss_python_0293_347a1cb8",
+        "top1_acc": 0.646865
+      },
+      {
+        "added_nll": 1.952525,
+        "added_top1_acc": 0.625,
+        "language": "python",
+        "n_added_tokens": 176,
+        "n_tokens": 598,
+        "nll": 1.366472,
+        "task_id": "oss_python_0295_86d00910",
+        "top1_acc": 0.737458
+      },
+      {
+        "added_nll": 0.612356,
+        "added_top1_acc": 0.848485,
+        "language": "python",
+        "n_added_tokens": 231,
+        "n_tokens": 1119,
+        "nll": 1.324212,
+        "task_id": "oss_python_0296_d6dc8df6",
+        "top1_acc": 0.723861
+      },
+      {
+        "added_nll": 0.504658,
+        "added_top1_acc": 0.893701,
+        "language": "python",
+        "n_added_tokens": 254,
+        "n_tokens": 784,
+        "nll": 1.58085,
+        "task_id": "oss_python_0297_68811b5a",
+        "top1_acc": 0.709184
+      },
+      {
+        "added_nll": 2.252401,
+        "added_top1_acc": 0.551724,
+        "language": "python",
+        "n_added_tokens": 145,
+        "n_tokens": 322,
+        "nll": 2.024183,
+        "task_id": "oss_python_0318_5d09fa84",
+        "top1_acc": 0.586957
+      },
+      {
+        "added_nll": 2.141093,
+        "added_top1_acc": 0.629893,
+        "language": "python",
+        "n_added_tokens": 562,
+        "n_tokens": 1152,
+        "nll": 2.035502,
+        "task_id": "oss_python_0321_9207e7fd",
+        "top1_acc": 0.62066
+      },
+      {
+        "added_nll": 1.084328,
+        "added_top1_acc": 0.753247,
+        "language": "python",
+        "n_added_tokens": 77,
+        "n_tokens": 236,
+        "nll": 1.145157,
+        "task_id": "oss_python_0328_0d829f2c",
+        "top1_acc": 0.720339
+      },
+      {
+        "added_nll": 1.917544,
+        "added_top1_acc": 0.62963,
+        "language": "python",
+        "n_added_tokens": 108,
+        "n_tokens": 349,
+        "nll": 1.547869,
+        "task_id": "oss_python_0344_5ebdfed4",
+        "top1_acc": 0.684814
+      },
+      {
+        "added_nll": 1.199842,
+        "added_top1_acc": 0.764706,
+        "language": "python",
+        "n_added_tokens": 221,
+        "n_tokens": 729,
+        "nll": 1.473873,
+        "task_id": "oss_python_0356_8cfea305",
+        "top1_acc": 0.688615
+      },
+      {
+        "added_nll": 1.743955,
+        "added_top1_acc": 0.688022,
+        "language": "python",
+        "n_added_tokens": 359,
+        "n_tokens": 1152,
+        "nll": 1.585688,
+        "task_id": "oss_python_0360_a3d9a53a",
+        "top1_acc": 0.690104
+      },
+      {
+        "added_nll": 1.850914,
+        "added_top1_acc": 0.63587,
+        "language": "python",
+        "n_added_tokens": 184,
+        "n_tokens": 362,
+        "nll": 1.759454,
+        "task_id": "oss_python_0361_ac1f7156",
+        "top1_acc": 0.629834
+      },
+      {
+        "added_nll": 0.956117,
+        "added_top1_acc": 0.795455,
+        "language": "python",
+        "n_added_tokens": 44,
+        "n_tokens": 276,
+        "nll": 1.680517,
+        "task_id": "oss_python_0373_4d332820",
+        "top1_acc": 0.677536
+      },
+      {
+        "added_nll": 0.992923,
+        "added_top1_acc": 0.744444,
+        "language": "python",
+        "n_added_tokens": 90,
+        "n_tokens": 366,
+        "nll": 1.432052,
+        "task_id": "oss_python_0376_388db14e",
+        "top1_acc": 0.669399
+      },
+      {
+        "added_nll": 1.305026,
+        "added_top1_acc": 0.823529,
+        "language": "python",
+        "n_added_tokens": 68,
+        "n_tokens": 349,
+        "nll": 1.71727,
+        "task_id": "oss_python_0377_b485e460",
+        "top1_acc": 0.69341
+      },
+      {
+        "added_nll": 1.924641,
+        "added_top1_acc": 0.617073,
+        "language": "python",
+        "n_added_tokens": 410,
+        "n_tokens": 1152,
+        "nll": 2.162462,
+        "task_id": "oss_python_0381_98aff324",
+        "top1_acc": 0.59375
+      },
+      {
+        "added_nll": 1.655559,
+        "added_top1_acc": 0.671756,
+        "language": "python",
+        "n_added_tokens": 131,
+        "n_tokens": 406,
+        "nll": 2.112558,
+        "task_id": "oss_python_0385_31ec4603",
+        "top1_acc": 0.586207
+      },
+      {
+        "added_nll": 3.724342,
+        "added_top1_acc": 0.373832,
+        "language": "python",
+        "n_added_tokens": 107,
+        "n_tokens": 252,
+        "nll": 2.539156,
+        "task_id": "oss_python_0392_2648c95a",
+        "top1_acc": 0.547619
+      },
+      {
+        "added_nll": 2.355861,
+        "added_top1_acc": 0.671233,
+        "language": "python",
+        "n_added_tokens": 73,
+        "n_tokens": 225,
+        "nll": 0.896969,
+        "task_id": "oss_python_0393_6541e920",
+        "top1_acc": 0.848889
+      },
+      {
+        "added_nll": 1.367616,
+        "added_top1_acc": 0.729839,
+        "language": "python",
+        "n_added_tokens": 248,
+        "n_tokens": 1037,
+        "nll": 2.182325,
+        "task_id": "oss_python_0399_6fc85f61",
+        "top1_acc": 0.592093
+      }
+    ],
+    "total_added_tokens": 9478,
+    "total_diff_tokens": 27118
+  },
+  "eval_humaneval_164": {
+    "gen_elapsed_s": 521.66,
+    "mean_gen_tokens": 390.0,
+    "passed": 119,
+    "pct": 72.561,
+    "per_item": [
+      {
+        "entry_point": "has_close_elements",
+        "gen_tokens": 425,
+        "idx": 0,
+        "passed": true,
+        "status": "pass",
+        "task_id": "HumanEval/0"
+      },
+      {
+        "entry_point": "separate_paren_groups",
+        "gen_tokens": 512,
+        "idx": 1,
+        "passed": false,
+        "status": "AssertionError",
+        "task_id": "HumanEval/1"
+      },
+      {
+        "entry_point": "truncate_number",
+        "gen_tokens": 428,
+        "idx": 2,
+        "passed": true,
+        "status": "pass",
+        "task_id": "HumanEval/2"
+      },
+      {
+        "entry_point": "below_zero",
+        "gen_tokens": 370,
+        "idx": 3,
+        "passed": true,
+        "status": "pass",
+        "task_id": "HumanEval/3"
+      },
+      {
+        "entry_point": "mean_absolute_deviation",
+        "gen_tokens": 512,
+        "idx": 4,
+        "passed": true,
+        "status": "pass",
+        "task_id": "HumanEval/4"
+      },
+      {
+        "entry_point": "intersperse",
+        "gen_tokens": 399,
+        "idx": 5,
+        "passed": true,
+        "status": "pass",
+        "task_id": "HumanEval/5"
+      },
+      {
+        "entry_point": "parse_nested_parens",
+        "gen_tokens": 512,
+        "idx": 6,
+        "passed": true,
+        "status": "pass",
+        "task_id": "HumanEval/6"
+      },
+      {
+        "entry_point": "filter_by_substring",
+        "gen_tokens": 350,
+        "idx": 7,
+        "passed": true,
+        "status": "pass",
+        "task_id": "HumanEval/7"
+      },
+      {
+        "entry_point": "sum_product",
+        "gen_tokens": 371,
+        "idx": 8,
+        "passed": true,
+        "status": "pass",
+        "task_id": "HumanEval/8"
+      },
+      {
+        "entry_point": "rolling_max",
+        "gen_tokens": 405,
+        "idx": 9,
+        "passed": false,
+        "status": "IndexError: list index out of range",
+        "task_id": "HumanEval/9"
+      },
+      {
+        "entry_point": "make_palindrome",
+        "gen_tokens": 486,
+        "idx": 10,
+        "passed": false,
+        "status": "AssertionError",
+        "task_id": "HumanEval/10"
+      },
+      {
+        "entry_point": "string_xor",
+        "gen_tokens": 512,
+        "idx": 11,
+        "passed": true,
+        "status": "pass",
+        "task_id": "HumanEval/11"
+      },
+      {
+        "entry_point": "longest",
+        "gen_tokens": 435,
+        "idx": 12,
+        "passed": true,
+        "status": "pass",
+        "task_id": "HumanEval/12"
+      },
+      {
+        "entry_point": "greatest_common_divisor",
+        "gen_tokens": 381,
+        "idx": 13,
+        "passed": true,
+        "status": "pass",
+        "task_id": "HumanEval/13"
+      },
+      {
+        "entry_point": "all_prefixes",
+        "gen_tokens": 364,
+        "idx": 14,
+        "passed": true,
+        "status": "pass",
+        "task_id": "HumanEval/14"
+      },
+      {
+        "entry_point": "string_sequence",
+        "gen_tokens": 460,
+        "idx": 15,
+        "passed": true,
+        "status": "pass",
+        "task_id": "HumanEval/15"
+      },
+      {
+        "entry_point": "count_distinct_characters",
+        "gen_tokens": 333,
+        "idx": 16,
+        "passed": true,
+        "status": "pass",
+        "task_id": "HumanEval/16"
+      },
+      {
+        "entry_point": "parse_music",
+        "gen_tokens": 512,
+        "idx": 17,
+        "passed": true,
+        "status": "pass",
+        "task_id": "HumanEval/17"
+      },
+      {
+        "entry_point": "how_many_times",
+        "gen_tokens": 482,
+        "idx": 18,
+        "passed": true,
+        "status": "pass",
+        "task_id": "HumanEval/18"
+      },
+      {
+        "entry_point": "sort_numbers",
+        "gen_tokens": 487,
+        "idx": 19,
+        "passed": true,
+        "status": "pass",
+        "task_id": "HumanEval/19"
+      },
+      {
+        "entry_point": "find_closest_elements",
+        "gen_tokens": 512,
+        "idx": 20,
+        "passed": true,
+        "status": "pass",
+        "task_id": "HumanEval/20"
+      },
+      {
+        "entry_point": "rescale_to_unit",
+        "gen_tokens": 512,
+        "idx": 21,
+        "passed": true,
+        "status": "pass",
+        "task_id": "HumanEval/21"
+      },
+      {
+        "entry_point": "filter_integers",
+        "gen_tokens": 397,
+        "idx": 22,
+        "passed": true,
+        "status": "pass",
+        "task_id": "HumanEval/22"
+      },
+      {
+        "entry_point": "strlen",
+        "gen_tokens": 275,
+        "idx": 23,
+        "passed": true,
+        "status": "pass",
+        "task_id": "HumanEval/23"
+      },
+      {
+        "entry_point": "largest_divisor",
+        "gen_tokens": 512,
+        "idx": 24,
+        "passed": false,
+        "status": "AssertionError",
+        "task_id": "HumanEval/24"
+      },
+      {
+        "entry_point": "factorize",
+        "gen_tokens": 512,
+        "idx": 25,
+        "passed": true,
+        "status": "pass",
+        "task_id": "HumanEval/25"
+      },
+      {
+        "entry_point": "remove_duplicates",
+        "gen_tokens": 483,
+        "idx": 26,
+        "passed": false,
+        "status": "AssertionError",
+        "task_id": "HumanEval/26"
+      },
+      {
+        "entry_point": "flip_case",
+        "gen_tokens": 367,
+        "idx": 27,
+        "passed": true,
+        "status": "pass",
+        "task_id": "HumanEval/27"
+      },
+      {
+        "entry_point": "concatenate",
+        "gen_tokens": 371,
+        "idx": 28,
+        "passed": true,
+        "status": "pass",
+        "task_id": "HumanEval/28"
+      },
+      {
+        "entry_point": "filter_by_prefix",
+        "gen_tokens": 300,
+        "idx": 29,
+        "passed": true,
+        "status": "pass",
+        "task_id": "HumanEval/29"
+      },
+      {
+        "entry_point": "get_positive",
+        "gen_tokens": 360,
+        "idx": 30,
+        "passed": true,
+        "status": "pass",
+        "task_id": "HumanEval/30"
+      },
+      {
+        "entry_point": "is_prime",
+        "gen_tokens": 336,
+        "idx": 31,
+        "passed": true,
+        "status": "pass",
+        "task_id": "HumanEval/31"
+      },
+      {
+        "entry_point": "find_zero",
+        "gen_tokens": 512,
+        "idx": 32,
+        "passed": false,
+        "status": "SyntaxError: invalid syntax",
+        "task_id": "HumanEval/32"
+      },
+      {
+        "entry_point": "sort_third",
+        "gen_tokens": 243,
+        "idx": 33,
+        "passed": true,
+        "status": "pass",
+        "task_id": "HumanEval/33"
+      },
+      {
+        "entry_point": "unique",
+        "gen_tokens": 280,
+        "idx": 34,
+        "passed": true,
+        "status": "pass",
+        "task_id": "HumanEval/34"
+      },
+      {
+        "entry_point": "max_element",
+        "gen_tokens": 454,
+        "idx": 35,
+        "passed": true,
+        "status": "pass",
+        "task_id": "HumanEval/35"
+      },
+      {
+        "entry_point": "fizz_buzz",
+        "gen_tokens": 87,
+        "idx": 36,
+        "passed": true,
+        "status": "pass",
+        "task_id": "HumanEval/36"
+      },
+      {
+        "entry_point": "sort_even",
+        "gen_tokens": 249,
+        "idx": 37,
+        "passed": true,
+        "status": "pass",
+        "task_id": "HumanEval/37"
+      },
+      {
+        "entry_point": "decode_cyclic",
+        "gen_tokens": 142,
+        "idx": 38,
+        "passed": false,
+        "status": "AssertionError",
+        "task_id": "HumanEval/38"
+      },
+      {
+        "entry_point": "prime_fib",
+        "gen_tokens": 512,
+        "idx": 39,
+        "passed": true,
+        "status": "pass",
+        "task_id": "HumanEval/39"
+      },
+      {
+        "entry_point": "triples_sum_to_zero",
+        "gen_tokens": 512,
+        "idx": 40,
+        "passed": true,
+        "status": "pass",
+        "task_id": "HumanEval/40"
+      },
+      {
+        "entry_point": "car_race_collision",
+        "gen_tokens": 464,
+        "idx": 41,
+        "passed": false,
+        "status": "AssertionError",
+        "task_id": "HumanEval/41"
+      },
+      {
+        "entry_point": "incr_list",
+        "gen_tokens": 352,
+        "idx": 42,
+        "passed": true,
+        "status": "pass",
+        "task_id": "HumanEval/42"
+      },
+      {
+        "entry_point": "pairs_sum_to_zero",
+        "gen_tokens": 182,
+        "idx": 43,
+        "passed": true,
+        "status": "pass",
+        "task_id": "HumanEval/43"
+      },
+      {
+        "entry_point": "change_base",
+        "gen_tokens": 512,
+        "idx": 44,
+        "passed": true,
+        "status": "pass",
+        "task_id": "HumanEval/44"
+      },
+      {
+        "entry_point": "triangle_area",
+        "gen_tokens": 209,
+        "idx": 45,
+        "passed": true,
+        "status": "pass",
+        "task_id": "HumanEval/45"
+      },
+      {
+        "entry_point": "fib4",
+        "gen_tokens": 512,
+        "idx": 46,
+        "passed": true,
+        "status": "pass",
+        "task_id": "HumanEval/46"
+      },
+      {
+        "entry_point": "median",
+        "gen_tokens": 460,
+        "idx": 47,
+        "passed": true,
+        "status": "pass",
+        "task_id": "HumanEval/47"
+      },
+      {
+        "entry_point": "is_palindrome",
+        "gen_tokens": 469,
+        "idx": 48,
+        "passed": true,
+        "status": "pass",
+        "task_id": "HumanEval/48"
+      },
+      {
+        "entry_point": "modp",
+        "gen_tokens": 512,
+        "idx": 49,
+        "passed": true,
+        "status": "pass",
+        "task_id": "HumanEval/49"
+      },
+      {
+        "entry_point": "decode_shift",
+        "gen_tokens": 56,
+        "idx": 50,
+        "passed": false,
+        "status": "AssertionError",
+        "task_id": "HumanEval/50"
+      },
+      {
+        "entry_point": "remove_vowels",
+        "gen_tokens": 431,
+        "idx": 51,
+        "passed": true,
+        "status": "pass",
+        "task_id": "HumanEval/51"
+      },
+      {
+        "entry_point": "below_threshold",
+        "gen_tokens": 324,
+        "idx": 52,
+        "passed": true,
+        "status": "pass",
+        "task_id": "HumanEval/52"
+      },
+      {
+        "entry_point": "add",
+        "gen_tokens": 28,
+        "idx": 53,
+        "passed": true,
+        "status": "pass",
+        "task_id": "HumanEval/53"
+      },
+      {
+        "entry_point": "same_chars",
+        "gen_tokens": 368,
+        "idx": 54,
+        "passed": false,
+        "status": "AssertionError",
+        "task_id": "HumanEval/54"
+      },
+      {
+        "entry_point": "fib",
+        "gen_tokens": 500,
+        "idx": 55,
+        "passed": true,
+        "status": "pass",
+        "task_id": "HumanEval/55"
+      },
+      {
+        "entry_point": "correct_bracketing",
+        "gen_tokens": 512,
+        "idx": 56,
+        "passed": true,
+        "status": "pass",
+        "task_id": "HumanEval/56"
+      },
+      {
+        "entry_point": "monotonic",
+        "gen_tokens": 449,
+        "idx": 57,
+        "passed": false,
+        "status": "AssertionError",
+        "task_id": "HumanEval/57"
+      },
+      {
+        "entry_point": "common",
+        "gen_tokens": 389,
+        "idx": 58,
+        "passed": true,
+        "status": "pass",
+        "task_id": "HumanEval/58"
+      },
+      {
+        "entry_point": "largest_prime_factor",
+        "gen_tokens": 512,
+        "idx": 59,
+        "passed": false,
+        "status": "AssertionError",
+        "task_id": "HumanEval/59"
+      },
+      {
+        "entry_point": "sum_to_n",
+        "gen_tokens": 342,
+        "idx": 60,
+        "passed": true,
+        "status": "pass",
+        "task_id": "HumanEval/60"
+      },
+      {
+        "entry_point": "correct_bracketing",
+        "gen_tokens": 512,
+        "idx": 61,
+        "passed": true,
+        "status": "pass",
+        "task_id": "HumanEval/61"
+      },
+      {
+        "entry_point": "derivative",
+        "gen_tokens": 512,
+        "idx": 62,
+        "passed": true,
+        "status": "pass",
+        "task_id": "HumanEval/62"
+      },
+      {
+        "entry_point": "fibfib",
+        "gen_tokens": 228,
+        "idx": 63,
+        "passed": true,
+        "status": "pass",
+        "task_id": "HumanEval/63"
+      },
+      {
+        "entry_point": "vowels_count",
+        "gen_tokens": 512,
+        "idx": 64,
+        "passed": false,
+        "status": "AssertionError: Test 2",
+        "task_id": "HumanEval/64"
+      },
+      {
+        "entry_point": "circular_shift",
+        "gen_tokens": 512,
+        "idx": 65,
+        "passed": false,
+        "status": "AssertionError",
+        "task_id": "HumanEval/65"
+      },
+      {
+        "entry_point": "digitSum",
+        "gen_tokens": 499,
+        "idx": 66,
+        "passed": true,
+        "status": "pass",
+        "task_id": "HumanEval/66"
+      },
+      {
+        "entry_point": "fruit_distribution",
+        "gen_tokens": 313,
+        "idx": 67,
+        "passed": true,
+        "status": "pass",
+        "task_id": "HumanEval/67"
+      },
+      {
+        "entry_point": "pluck",
+        "gen_tokens": 454,
+        "idx": 68,
+        "passed": true,
+        "status": "pass",
+        "task_id": "HumanEval/68"
+      },
+      {
+        "entry_point": "search",
+        "gen_tokens": 397,
+        "idx": 69,
+        "passed": true,
+        "status": "pass",
+        "task_id": "HumanEval/69"
+      },
+      {
+        "entry_point": "strange_sort_list",
+        "gen_tokens": 451,
+        "idx": 70,
+        "passed": true,
+        "status": "pass",
+        "task_id": "HumanEval/70"
+      },
+      {
+        "entry_point": "triangle_area",
+        "gen_tokens": 512,
+        "idx": 71,
+        "passed": true,
+        "status": "pass",
+        "task_id": "HumanEval/71"
+      },
+      {
+        "entry_point": "will_it_fly",
+        "gen_tokens": 357,
+        "idx": 72,
+        "passed": true,
+        "status": "pass",
+        "task_id": "HumanEval/72"
+      },
+      {
+        "entry_point": "smallest_change",
+        "gen_tokens": 487,
+        "idx": 73,
+        "passed": true,
+        "status": "pass",
+        "task_id": "HumanEval/73"
+      },
+      {
+        "entry_point": "total_match",
+        "gen_tokens": 80,
+        "idx": 74,
+        "passed": true,
+        "status": "pass",
+        "task_id": "HumanEval/74"
+      },
+      {
+        "entry_point": "is_multiply_prime",
+        "gen_tokens": 173,
+        "idx": 75,
+        "passed": false,
+        "status": "AssertionError",
+        "task_id": "HumanEval/75"
+      },
+      {
+        "entry_point": "is_simple_power",
+        "gen_tokens": 512,
+        "idx": 76,
+        "passed": false,
+        "status": "AssertionError: This prints if this assert fails 2 (also good for debugging!)",
+        "task_id": "HumanEval/76"
+      },
+      {
+        "entry_point": "iscube",
+        "gen_tokens": 394,
+        "idx": 77,
+        "passed": true,
+        "status": "pass",
+        "task_id": "HumanEval/77"
+      },
+      {
+        "entry_point": "hex_key",
+        "gen_tokens": 347,
+        "idx": 78,
+        "passed": true,
+        "status": "pass",
+        "task_id": "HumanEval/78"
+      },
+      {
+        "entry_point": "decimal_to_binary",
+        "gen_tokens": 370,
+        "idx": 79,
+        "passed": true,
+        "status": "pass",
+        "task_id": "HumanEval/79"
+      },
+      {
+        "entry_point": "is_happy",
+        "gen_tokens": 168,
+        "idx": 80,
+        "passed": true,
+        "status": "pass",
+        "task_id": "HumanEval/80"
+      },
+      {
+        "entry_point": "numerical_letter_grade",
+        "gen_tokens": 512,
+        "idx": 81,
+        "passed": true,
+        "status": "pass",
+        "task_id": "HumanEval/81"
+      },
+      {
+        "entry_point": "prime_length",
+        "gen_tokens": 486,
+        "idx": 82,
+        "passed": true,
+        "status": "pass",
+        "task_id": "HumanEval/82"
+      },
+      {
+        "entry_point": "starts_one_ends",
+        "gen_tokens": 116,
+        "idx": 83,
+        "passed": true,
+        "status": "pass",
+        "task_id": "HumanEval/83"
+      },
+      {
+        "entry_point": "solve",
+        "gen_tokens": 300,
+        "idx": 84,
+        "passed": false,
+        "status": "AssertionError: Error",
+        "task_id": "HumanEval/84"
+      },
+      {
+        "entry_point": "add",
+        "gen_tokens": 422,
+        "idx": 85,
+        "passed": true,
+        "status": "pass",
+        "task_id": "HumanEval/85"
+      },
+      {
+        "entry_point": "anti_shuffle",
+        "gen_tokens": 176,
+        "idx": 86,
+        "passed": true,
+        "status": "pass",
+        "task_id": "HumanEval/86"
+      },
+      {
+        "entry_point": "get_row",
+        "gen_tokens": 388,
+        "idx": 87,
+        "passed": true,
+        "status": "pass",
+        "task_id": "HumanEval/87"
+      },
+      {
+        "entry_point": "sort_array",
+        "gen_tokens": 406,
+        "idx": 88,
+        "passed": true,
+        "status": "pass",
+        "task_id": "HumanEval/88"
+      },
+      {
+        "entry_point": "encrypt",
+        "gen_tokens": 458,
+        "idx": 89,
+        "passed": true,
+        "status": "pass",
+        "task_id": "HumanEval/89"
+      },
+      {
+        "entry_point": "next_smallest",
+        "gen_tokens": 292,
+        "idx": 90,
+        "passed": false,
+        "status": "AssertionError",
+        "task_id": "HumanEval/90"
+      },
+      {
+        "entry_point": "is_bored",
+        "gen_tokens": 96,
+        "idx": 91,
+        "passed": false,
+        "status": "AssertionError: Test 2",
+        "task_id": "HumanEval/91"
+      },
+      {
+        "entry_point": "any_int",
+        "gen_tokens": 391,
+        "idx": 92,
+        "passed": true,
+        "status": "pass",
+        "task_id": "HumanEval/92"
+      },
+      {
+        "entry_point": "encode",
+        "gen_tokens": 263,
+        "idx": 93,
+        "passed": false,
+        "status": "AssertionError: This prints if this assert fails 1 (good for debugging!)",
+        "task_id": "HumanEval/93"
+      },
+      {
+        "entry_point": "skjkasdkd",
+        "gen_tokens": 267,
+        "idx": 94,
+        "passed": true,
+        "status": "pass",
+        "task_id": "HumanEval/94"
+      },
+      {
+        "entry_point": "check_dict_case",
+        "gen_tokens": 110,
+        "idx": 95,
+        "passed": false,
+        "status": "KeyError: 0",
+        "task_id": "HumanEval/95"
+      },
+      {
+        "entry_point": "count_up_to",
+        "gen_tokens": 243,
+        "idx": 96,
+        "passed": true,
+        "status": "pass",
+        "task_id": "HumanEval/96"
+      },
+      {
+        "entry_point": "multiply",
+        "gen_tokens": 341,
+        "idx": 97,
+        "passed": true,
+        "status": "pass",
+        "task_id": "HumanEval/97"
+      },
+      {
+        "entry_point": "count_upper",
+        "gen_tokens": 354,
+        "idx": 98,
+        "passed": true,
+        "status": "pass",
+        "task_id": "HumanEval/98"
+      },
+      {
+        "entry_point": "closest_integer",
+        "gen_tokens": 405,
+        "idx": 99,
+        "passed": false,
+        "status": "AssertionError: Test 2",
+        "task_id": "HumanEval/99"
+      },
+      {
+        "entry_point": "make_a_pile",
+        "gen_tokens": 512,
+        "idx": 100,
+        "passed": true,
+        "status": "pass",
+        "task_id": "HumanEval/100"
+      },
+      {
+        "entry_point": "words_string",
+        "gen_tokens": 428,
+        "idx": 101,
+        "passed": false,
+        "status": "AssertionError",
+        "task_id": "HumanEval/101"
+      },
+      {
+        "entry_point": "choose_num",
+        "gen_tokens": 475,
+        "idx": 102,
+        "passed": true,
+        "status": "pass",
+        "task_id": "HumanEval/102"
+      },
+      {
+        "entry_point": "rounded_avg",
+        "gen_tokens": 421,
+        "idx": 103,
+        "passed": true,
+        "status": "pass",
+        "task_id": "HumanEval/103"
+      },
+      {
+        "entry_point": "unique_digits",
+        "gen_tokens": 481,
+        "idx": 104,
+        "passed": true,
+        "status": "pass",
+        "task_id": "HumanEval/104"
+      },
+      {
+        "entry_point": "by_length",
+        "gen_tokens": 437,
+        "idx": 105,
+        "passed": true,
+        "status": "pass",
+        "task_id": "HumanEval/105"
+      },
+      {
+        "entry_point": "f",
+        "gen_tokens": 106,
+        "idx": 106,
+        "passed": true,
+        "status": "pass",
+        "task_id": "HumanEval/106"
+      },
+      {
+        "entry_point": "even_odd_palindrome",
+        "gen_tokens": 443,
+        "idx": 107,
+        "passed": true,
+        "status": "pass",
+        "task_id": "HumanEval/107"
+      },
+      {
+        "entry_point": "count_nums",
+        "gen_tokens": 481,
+        "idx": 108,
+        "passed": true,
+        "status": "pass",
+        "task_id": "HumanEval/108"
+      },
+      {
+        "entry_point": "move_one_ball",
+        "gen_tokens": 512,
+        "idx": 109,
+        "passed": false,
+        "status": "IndexError: list index out of range",
+        "task_id": "HumanEval/109"
+      },
+      {
+        "entry_point": "exchange",
+        "gen_tokens": 512,
+        "idx": 110,
+        "passed": false,
+        "status": "AssertionError",
+        "task_id": "HumanEval/110"
+      },
+      {
+        "entry_point": "histogram",
+        "gen_tokens": 512,
+        "idx": 111,
+        "passed": true,
+        "status": "pass",
+        "task_id": "HumanEval/111"
+      },
+      {
+        "entry_point": "reverse_delete",
+        "gen_tokens": 232,
+        "idx": 112,
+        "passed": true,
+        "status": "pass",
+        "task_id": "HumanEval/112"
+      },
+      {
+        "entry_point": "odd_count",
+        "gen_tokens": 246,
+        "idx": 113,
+        "passed": true,
+        "status": "pass",
+        "task_id": "HumanEval/113"
+      },
+      {
+        "entry_point": "minSubArraySum",
+        "gen_tokens": 512,
+        "idx": 114,
+        "passed": true,
+        "status": "pass",
+        "task_id": "HumanEval/114"
+      },
+      {
+        "entry_point": "max_fill",
+        "gen_tokens": 456,
+        "idx": 115,
+        "passed": true,
+        "status": "pass",
+        "task_id": "HumanEval/115"
+      },
+      {
+        "entry_point": "sort_array",
+        "gen_tokens": 416,
+        "idx": 116,
+        "passed": true,
+        "status": "pass",
+        "task_id": "HumanEval/116"
+      },
+      {
+        "entry_point": "select_words",
+        "gen_tokens": 276,
+        "idx": 117,
+        "passed": true,
+        "status": "pass",
+        "task_id": "HumanEval/117"
+      },
+      {
+        "entry_point": "get_closest_vowel",
+        "gen_tokens": 512,
+        "idx": 118,
+        "passed": false,
+        "status": "AssertionError",
+        "task_id": "HumanEval/118"
+      },
+      {
+        "entry_point": "match_parens",
+        "gen_tokens": 400,
+        "idx": 119,
+        "passed": false,
+        "status": "AssertionError",
+        "task_id": "HumanEval/119"
+      },
+      {
+        "entry_point": "maximum",
+        "gen_tokens": 284,
+        "idx": 120,
+        "passed": true,
+        "status": "pass",
+        "task_id": "HumanEval/120"
+      },
+      {
+        "entry_point": "solution",
+        "gen_tokens": 486,
+        "idx": 121,
+        "passed": false,
+        "status": "AssertionError",
+        "task_id": "HumanEval/121"
+      },
+      {
+        "entry_point": "add_elements",
+        "gen_tokens": 428,
+        "idx": 122,
+        "passed": true,
+        "status": "pass",
+        "task_id": "HumanEval/122"
+      },
+      {
+        "entry_point": "get_odd_collatz",
+        "gen_tokens": 313,
+        "idx": 123,
+        "passed": true,
+        "status": "pass",
+        "task_id": "HumanEval/123"
+      },
+      {
+        "entry_point": "valid_date",
+        "gen_tokens": 512,
+        "idx": 124,
+        "passed": false,
+        "status": "SyntaxError: '(' was never closed",
+        "task_id": "HumanEval/124"
+      },
+      {
+        "entry_point": "split_words",
+        "gen_tokens": 212,
+        "idx": 125,
+        "passed": true,
+        "status": "pass",
+        "task_id": "HumanEval/125"
+      },
+      {
+        "entry_point": "is_sorted",
+        "gen_tokens": 372,
+        "idx": 126,
+        "passed": false,
+        "status": "AssertionError: This prints if this assert fails 7 (good for debugging!)",
+        "task_id": "HumanEval/126"
+      },
+      {
+        "entry_point": "intersection",
+        "gen_tokens": 388,
+        "idx": 127,
+        "passed": true,
+        "status": "pass",
+        "task_id": "HumanEval/127"
+      },
+      {
+        "entry_point": "prod_signs",
+        "gen_tokens": 419,
+        "idx": 128,
+        "passed": true,
+        "status": "pass",
+        "task_id": "HumanEval/128"
+      },
+      {
+        "entry_point": "minPath",
+        "gen_tokens": 512,
+        "idx": 129,
+        "passed": false,
+        "status": "SyntaxError: invalid syntax",
+        "task_id": "HumanEval/129"
+      },
+      {
+        "entry_point": "tri",
+        "gen_tokens": 512,
+        "idx": 130,
+        "passed": false,
+        "status": "IndexError: list index out of range",
+        "task_id": "HumanEval/130"
+      },
+      {
+        "entry_point": "digits",
+        "gen_tokens": 356,
+        "idx": 131,
+        "passed": false,
+        "status": "AssertionError",
+        "task_id": "HumanEval/131"
+      },
+      {
+        "entry_point": "is_nested",
+        "gen_tokens": 512,
+        "idx": 132,
+        "passed": false,
+        "status": "AssertionError",
+        "task_id": "HumanEval/132"
+      },
+      {
+        "entry_point": "sum_squares",
+        "gen_tokens": 179,
+        "idx": 133,
+        "passed": false,
+        "status": "NameError: name 'ceil' is not defined",
+        "task_id": "HumanEval/133"
+      },
+      {
+        "entry_point": "check_if_last_char_is_a_letter",
+        "gen_tokens": 172,
+        "idx": 134,
+        "passed": false,
+        "status": "AssertionError",
+        "task_id": "HumanEval/134"
+      },
+      {
+        "entry_point": "can_arrange",
+        "gen_tokens": 471,
+        "idx": 135,
+        "passed": true,
+        "status": "pass",
+        "task_id": "HumanEval/135"
+      },
+      {
+        "entry_point": "largest_smallest_integers",
+        "gen_tokens": 458,
+        "idx": 136,
+        "passed": true,
+        "status": "pass",
+        "task_id": "HumanEval/136"
+      },
+      {
+        "entry_point": "compare_one",
+        "gen_tokens": 512,
+        "idx": 137,
+        "passed": false,
+        "status": "AssertionError",
+        "task_id": "HumanEval/137"
+      },
+      {
+        "entry_point": "is_equal_to_sum_even",
+        "gen_tokens": 512,
+        "idx": 138,
+        "passed": true,
+        "status": "pass",
+        "task_id": "HumanEval/138"
+      },
+      {
+        "entry_point": "special_factorial",
+        "gen_tokens": 512,
+        "idx": 139,
+        "passed": true,
+        "status": "pass",
+        "task_id": "HumanEval/139"
+      },
+      {
+        "entry_point": "fix_spaces",
+        "gen_tokens": 211,
+        "idx": 140,
+        "passed": false,
+        "status": "AssertionError: This prints if this assert fails 2 (good for debugging!)",
+        "task_id": "HumanEval/140"
+      },
+      {
+        "entry_point": "file_name_check",
+        "gen_tokens": 479,
+        "idx": 141,
+        "passed": true,
+        "status": "pass",
+        "task_id": "HumanEval/141"
+      },
+      {
+        "entry_point": "sum_squares",
+        "gen_tokens": 260,
+        "idx": 142,
+        "passed": false,
+        "status": "AssertionError",
+        "task_id": "HumanEval/142"
+      },
+      {
+        "entry_point": "words_in_sentence",
+        "gen_tokens": 464,
+        "idx": 143,
+        "passed": true,
+        "status": "pass",
+        "task_id": "HumanEval/143"
+      },
+      {
+        "entry_point": "simplify",
+        "gen_tokens": 426,
+        "idx": 144,
+        "passed": true,
+        "status": "pass",
+        "task_id": "HumanEval/144"
+      },
+      {
+        "entry_point": "order_by_points",
+        "gen_tokens": 373,
+        "idx": 145,
+        "passed": false,
+        "status": "AssertionError",
+        "task_id": "HumanEval/145"
+      },
+      {
+        "entry_point": "specialFilter",
+        "gen_tokens": 227,
+        "idx": 146,
+        "passed": true,
+        "status": "pass",
+        "task_id": "HumanEval/146"
+      },
+      {
+        "entry_point": "get_max_triples",
+        "gen_tokens": 512,
+        "idx": 147,
+        "passed": false,
+        "status": "SyntaxError: unterminated string literal (detected at line 24)",
+        "task_id": "HumanEval/147"
+      },
+      {
+        "entry_point": "bf",
+        "gen_tokens": 371,
+        "idx": 148,
+        "passed": true,
+        "status": "pass",
+        "task_id": "HumanEval/148"
+      },
+      {
+        "entry_point": "sorted_list_sum",
+        "gen_tokens": 251,
+        "idx": 149,
+        "passed": true,
+        "status": "pass",
+        "task_id": "HumanEval/149"
+      },
+      {
+        "entry_point": "x_or_y",
+        "gen_tokens": 512,
+        "idx": 150,
+        "passed": true,
+        "status": "pass",
+        "task_id": "HumanEval/150"
+      },
+      {
+        "entry_point": "double_the_difference",
+        "gen_tokens": 512,
+        "idx": 151,
+        "passed": false,
+        "status": "AssertionError: This prints if this assert fails 2 (good for debugging!)",
+        "task_id": "HumanEval/151"
+      },
+      {
+        "entry_point": "compare",
+        "gen_tokens": 412,
+        "idx": 152,
+        "passed": true,
+        "status": "pass",
+        "task_id": "HumanEval/152"
+      },
+      {
+        "entry_point": "Strongest_Extension",
+        "gen_tokens": 500,
+        "idx": 153,
+        "passed": true,
+        "status": "pass",
+        "task_id": "HumanEval/153"
+      },
+      {
+        "entry_point": "cycpattern_check",
+        "gen_tokens": 445,
+        "idx": 154,
+        "passed": true,
+        "status": "pass",
+        "task_id": "HumanEval/154"
+      },
+      {
+        "entry_point": "even_odd_count",
+        "gen_tokens": 401,
+        "idx": 155,
+        "passed": true,
+        "status": "pass",
+        "task_id": "HumanEval/155"
+      },
+      {
+        "entry_point": "int_to_mini_roman",
+        "gen_tokens": 512,
+        "idx": 156,
+        "passed": true,
+        "status": "pass",
+        "task_id": "HumanEval/156"
+      },
+      {
+        "entry_point": "right_angle_triangle",
+        "gen_tokens": 344,
+        "idx": 157,
+        "passed": true,
+        "status": "pass",
+        "task_id": "HumanEval/157"
+      },
+      {
+        "entry_point": "find_max",
+        "gen_tokens": 469,
+        "idx": 158,
+        "passed": false,
+        "status": "AssertionError: t2",
+        "task_id": "HumanEval/158"
+      },
+      {
+        "entry_point": "eat",
+        "gen_tokens": 512,
+        "idx": 159,
+        "passed": true,
+        "status": "pass",
+        "task_id": "HumanEval/159"
+      },
+      {
+        "entry_point": "do_algebra",
+        "gen_tokens": 512,
+        "idx": 160,
+        "passed": false,
+        "status": "AssertionError",
+        "task_id": "HumanEval/160"
+      },
+      {
+        "entry_point": "solve",
+        "gen_tokens": 232,
+        "idx": 161,
+        "passed": true,
+        "status": "pass",
+        "task_id": "HumanEval/161"
+      },
+      {
+        "entry_point": "string_to_md5",
+        "gen_tokens": 63,
+        "idx": 162,
+        "passed": true,
+        "status": "pass",
+        "task_id": "HumanEval/162"
+      },
+      {
+        "entry_point": "generate_integers",
+        "gen_tokens": 410,
+        "idx": 163,
+        "passed": false,
+        "status": "AssertionError: Test 1",
+        "task_id": "HumanEval/163"
+      }
+    ],
+    "total": 164,
+    "total_elapsed_s": 529.08
+  },
+  "model_id": "unsloth/DeepSeek-R1-Distill-Qwen-7B",
+  "probe_shift_vs_base": {
+    "output_after_l2": 1134.4632444,
+    "output_before_l2": 1151.7862372,
+    "output_delta_l2": 25.03707923,
+    "output_max_abs_diff": 0.28125,
+    "output_relative_delta": 0.02173761
+  },
+  "quantization": "nf4",
+  "seed": 42,
+  "timestamp_utc": "2026-12-05T23:27:55.977225+00:00",
+  "total_arm_elapsed_s": 1396.11,
+  "training": {
+    "applied_dpo_microbatches": 20,
+    "applied_sft_microbatches": 100,
+    "dpo_beta": 0.5,
+    "dpo_kl_scale": 0.1,
+    "dpo_loss_first_mean": 0.6519,
+    "dpo_loss_last_mean": 0.00022,
+    "dpo_margin_last_mean": 10.11277,
+    "grad_accum": 4,
+    "lr": 5e-05,
+    "optimizer_info": {
+      "actual": "bitsandbytes.optim.PagedAdamW8bit",
+      "fallback": false,
+      "requested": "paged_adamw_8bit"
+    },
+    "peft_module_count": 196,
+    "peft_trainable_numel": 40370176,
+    "peft_trainable_pct": 0.918894,
+    "sft_loss_first4_mean": 1.18885,
+    "sft_loss_last4_mean": 1.50535,
+    "steps": 30,
+    "train_elapsed_s": 455.13,
+    "train_peak_cuda_alloc_gib": 8.2883,
+    "train_peak_cuda_reserved_gib": 8.8223,
+    "trained": true,
+    "use_dpo": true,
+    "use_wonm_v3": true
+  },
+  "wonm_v3": {
+    "calibration": {
+      "calibrated_params": 392,
+      "calibration_dataset_sha256": "9b51f51b30b5779c60549bf558031d1582e27ac8497633ea003d8ac6fbffa4e1",
+      "duration_s": 43.9,
+      "hooks_attached": 392,
+      "max_basis_ortho_err": 1.3427432717002566e-14,
+      "max_effective_rank": 58,
+      "mean_effective_rank": 30.81,
+      "min_effective_rank": 4
+    },
+    "consolidation_summary": {
+      "checked_params": 392,
+      "clamped_nonzero_anchor_params": 111,
+      "clamped_params": 111,
+      "clamped_zero_anchor_params": 0,
+      "ema_merge_alpha": 0.85,
+      "max_abs_lora_b_norm": 1.0,
+      "max_frobenius_drift": 0.03,
+      "max_post_consolidation_abs_residual": 7.81576978325008e-09,
+      "max_post_consolidation_rel_residual": 1.3162492945196837e-08,
+      "max_post_relative_drift": 0.0255,
+      "max_post_zero_anchor_norm": 0.313126,
+      "max_pre_cast_consolidation_rel_residual": 1.300154333225024e-16,
+      "max_raw_disp_consolidation_rel_residual": 6.439528523271806e-07,
+      "max_raw_relative_drift": 0.193092,
+      "max_raw_zero_anchor_norm": 0.368383,
+      "nonzero_anchor_norm_after_total": 453.158183,
+      "nonzero_anchor_norm_before_total": 453.751717,
+      "nonzero_anchor_params": 196,
+      "output_delta_check": {
+        "checked": true,
+        "output_after_l2": 1134.4632444,
+        "output_before_l2": 1125.62279319,
+        "output_delta_l2": 18.98760327,
+        "output_max_abs_diff": 0.265625,
+        "output_relative_delta": 0.01686853
+      },
+      "zero_anchor_eps": 1e-06,
+      "zero_anchor_norm_after_total": 19.309541,
+      "zero_anchor_norm_before_total": 22.717107,
+      "zero_anchor_params": 196
+    },
+    "enabled": true,
+    "max_adamw_pre_proj_rel_leak": 0.33061648531789944,
+    "max_after_post_proj_lora_b_leak": 1.3169314757913958e-08,
+    "max_after_post_proj_rel_leak": 0.013716549160867304,
+    "max_after_post_proj_scale_leak": 1.3169314757913958e-08,
+    "norms_after_consolidation": {
+      "lora_A": {
+        "count": 196,
+        "max": 2.323494,
+        "mean": 2.312032,
+        "min": 2.300447,
+        "total": 453.158183
+      },
+      "lora_B": {
+        "count": 196,
+        "max": 0.313126,
+        "mean": 0.098518,
+        "min": 0.028331,
+        "total": 19.309541
+      }
+    },
+    "norms_before_consolidation": {
+      "lora_A": {
+        "count": 196,
+        "max": 2.365094,
+        "mean": 2.31506,
+        "min": 2.300587,
+        "total": 453.751717
+      },
+      "lora_B": {
+        "count": 196,
+        "max": 0.368383,
+        "mean": 0.115904,
+        "min": 0.033331,
+        "total": 22.717107
+      }
+    },
+    "post_consolidation_leak": {
+      "lora_a_max_rel_leak": 6.439528523271806e-07,
+      "lora_b_max_rel_leak": 1.3162492945196837e-08,
+      "max_rel_leak": 6.439528523271806e-07,
+      "max_scale_norm_leak": 1.3162492945196837e-08,
+      "mean_rel_leak": 9.503563181654146e-08
+    },
+    "projector_telemetry": {
+      "anchor_step_call_count": 30,
+      "attached_hook_count": 0,
+      "defer_anchor_to_step": true,
+      "fisher_anchor_lambda": 0.05,
+      "fisher_damping": 0.25,
+      "hook_call_count": 47040,
+      "max_orthogonality_residual": 3.651854938017777e-09,
+      "max_post_cast_rel_residual": 1.7618673935919842e-08,
+      "max_post_step_abs_residual": 1.5049455738052375e-08,
+      "max_post_step_rel_residual": 1.326733183576093e-08,
+      "max_pre_cast_orthogonality_residual": 4.423665471035694e-16,
+      "max_pre_cast_post_step_rel_residual": 6.937179075091328e-16,
+      "max_raw_disp_post_step_rel_residual": 0.013716549160867304,
+      "mean_removed_energy_ratio": 0.202652,
+      "post_step_projection_count": 30,
+      "rank_ratio": 0.25,
+      "registered_parameter_count": 392
+    }
+  }
+}

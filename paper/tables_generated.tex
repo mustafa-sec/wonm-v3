@@ -1,0 +1,236 @@
+\begin{table*}[t]
+\centering
+\caption{Three-seed replication ($\text{seeds}=\{42,43,44\}$) across four models. HumanEval inference leads with the task-level exact subset-sum DP Wilcoxon signed-rank test over per-item multi-seed pass rates ($n=164$ tasks); pooled exact McNemar $p$-values ($n=492$ repeated trials) are shown strictly as descriptive sensitivity checks. OSS-53 reports equal-task Macro NLL change (negative is better). On the highlighted \texttt{R1-Llama-8B} NF4 contrast (\texttt{4d vs 4a}; selected post hoc after observing outcomes, so post-selection and multiplicity caveats apply), unclamped \textsc{WONM v3} gains $+13.01 \pm 1.27$\,pp on HumanEval (task-level $p=3.97\times 10^{-5}$). Holding the trained state fixed (\texttt{4e vs 4d}), enabling both consolidation caps ($0.03$ relative, $1.0$ absolute; only the nonzero-anchor LoRA-$A$ cap binds on \texttt{R1-Llama-8B}, $0$ zero-anchor clamps) lowers Macro NLL by $-0.1109$ while reducing HumanEval by $-3.66 \pm 3.05$\,pp (task-level $p=0.0420$). Only two cohorts compare canonical \texttt{4d vs 4a}; \texttt{R1-Qwen-7B} uses the 30-step $5\times 10^{-5}$ standard protocol (\texttt{3 vs 2}, where Macro NLL worsens across all $53$ tasks) and \texttt{Qwen3-4B} uses \texttt{4b vs 4a}.}
+\label{tab:multiseed-replication}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lcccccc}
+\toprule
+Model / Regime & Arm & $\Delta$ HE-164 & HE SR $p$ & Pool $p$ & $\Delta$ GSM & $\Delta$ OSS Macro \\
+\midrule
+R1-Llama-8B (NF4, $2\times 10^{-4}$, highlighted) & \texttt{4d vs 4a} & $+13.01 \pm 1.27$\,pp & $3.97\times 10^{-5}$ & $9.61\times 10^{-9}$ & $+1.00 \pm 3.46$\,pp & $-0.0852 \pm 0.0342$ \\
+R1-Llama-8B (NF4, $2\times 10^{-4}$) & \texttt{4b vs 4a} & $+10.98 \pm 1.22$\,pp & 0.0005 & $1.64\times 10^{-6}$ & $-4.00 \pm 3.00$\,pp & $-0.2063 \pm 0.0267$ \\
+R1-Llama-8B Shared-State Clamp (LoRA-$A$ binds) & \texttt{4e vs 4d} & $-3.66 \pm 3.05$\,pp & 0.0420 & 0.0328 & $-2.67 \pm 1.53$\,pp & $-0.1109 \pm 0.0357$ \\
+Qwen3-8B (NF4, $2\times 10^{-4}$) & \texttt{4d vs 4a} & $+3.86 \pm 1.86$\,pp & 0.1306 & 0.0271 & $+4.00 \pm 2.00$\,pp & $-0.2955 \pm 0.0403$ \\
+Qwen3-4B (BF16, $2\times 10^{-4}$) & \texttt{4b vs 4a} & $+1.83 \pm 3.39$\,pp & 0.5552 & 0.3912 & $+1.33 \pm 1.53$\,pp & $-0.1358 \pm 0.0282$ \\
+R1-Qwen-7B (NF4, $5\times 10^{-5}$, 30 steps) & \texttt{3 vs 2} & $+7.11 \pm 1.76$\,pp & 0.0197 & 0.0007 & $-0.67 \pm 3.21$\,pp & $+0.1119 \pm 0.0008$ \\
+\bottomrule
+\end{tabular}}
+\end{table*}
+
+\begin{table*}[t]
+\centering
+\caption{Component unbundling and continual-learning baselines on \texttt{deepseek-ai/\allowbreak DeepSeek-R1-\allowbreak Distill-\allowbreak Llama-8B} (NF4, seed~42, \texttt{PagedAdamW8bit}, $lr=2\times 10^{-4}$, 40 steps). Pairwise \textsc{WONM v3} (\texttt{4d}) vs internal projection-only (\texttt{4g}) differs by +14.63\,pp (32:8 discordant, exact McNemar $p=0.0002$); \texttt{4d} vs matched importance regularization (\texttt{4f}) has $p=0.4421$. The exploratory four-arm interaction $I = \texttt{4d} - \texttt{4f} - \texttt{4g} + \texttt{4a}$ is +4.27\,pp (approx. 95\% CI [-3.19, +11.73]\,pp, task-level signed-rank $p=0.3368$). Arms \texttt{4d} and \texttt{4e} share an identical seed-42 pre-consolidation state ($\sum\|B_\ell\|_F = 55.74$, max raw leak $3.83\times 10^{-7}$), yet enabling consolidation clamping (only nonzero-anchor LoRA-$A$ binds here) moves HumanEval from $107$ to $101$ and OSS-53 Micro NLL from $1.7095$ to $1.6121$. Bold marks the best value (including ties) among trained arms in the HE-164, $\Delta$ Base, GSM-100, and OSS Micro columns only.}
+\label{tab:component-r1-llama-nf4}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lcccccccc}
+\toprule
+Method / Arm & HE-164 (\%) & $\Delta$ Base & GSM & OSS Micro & DPO-7 (W) & $\sum\|B_\ell\|_F$ & Raw Leak & $p$ vs 4d \\
+\midrule
+Untrained Base & 101/164 (61.59\%) & +0.00\,pp & 77/100 & 1.6085 & +0.029 (5/7) & -- & -- & 0.3269 \\
+Naive SFT+DPO (\texttt{4a}) & 85/164 (51.83\%) & -9.76\,pp & 75/100 & 1.7648 & +1.100 (7/7) & -- & -- & 0.0016 \\
+Shrink+Clamp $0.85$ (\texttt{4c}) & 86/164 (52.44\%) & -9.15\,pp & 77/100 & 1.5494 & +0.725 (7/7) & 86.39 & 88.5\% & 0.0002 \\
+Internal Ortho Proj Only (\texttt{4g}) & 83/164 (50.61\%) & -10.98\,pp & 75/100 & 1.7876 & +1.004 (7/7) & 100.30 & $1.90\times 10^{-8}$ & 0.0002 \\
+Teacher-Forced Fwd-KL ($\beta=0.10$, \texttt{4h}) & 98/164 (59.76\%) & -1.83\,pp & 74/100 & 1.5642 & +0.948 (7/7) & 99.20 & 88.5\% & 0.1996 \\
+Diag. Importance ($1\times$, \texttt{4f}) & 102/164 (62.20\%) & +0.61\,pp & 77/100 & 1.7037 & +0.625 (7/7) & 57.17 & 84.2\% & 0.4421 \\
+Strong Diag. Importance ($10\times$, \texttt{4i}) & 104/164 (63.41\%) & +1.83\,pp & 76/100 & \textbf{1.5163} & +0.158 (5/7) & 22.25 & 76.1\% & 0.7111 \\
+\textsc{WONM v3} $0.85$+Clamp (\texttt{4b}) & 103/164 (62.80\%) & +1.22\,pp & 74/100 & 1.6042 & +0.386 (7/7) & 47.35 & $5.67\times 10^{-7}$ & 0.5413 \\
+\textsc{WONM v3} Clamp $1.00$ (\texttt{4e}) & 101/164 (61.59\%) & +0.00\,pp & 77/100 & 1.6121 & +0.457 (7/7) & 55.74 & $3.83\times 10^{-7}$ & 0.3075 \\
+\textsc{WONM v3} Unclamped $1.00$ (\texttt{4d}) & \textbf{107/164 (65.24\%)} & \textbf{+3.66\,pp} & \textbf{78/100} & 1.7095 & +0.578 (7/7) & 55.74 & $3.83\times 10^{-7}$ & -- \\
+\bottomrule
+\end{tabular}}
+\end{table*}
+
+\begin{table*}[t]
+\centering
+\caption{Component unbundling and continual-learning baselines on \texttt{deepseek-ai/\allowbreak DeepSeek-R1-\allowbreak Distill-\allowbreak Llama-8B} (pure BF16 base weights, Colab L4, seed~42, $lr=2\times 10^{-4}$, 40 steps). Pairwise \textsc{WONM v3} (\texttt{4d}) vs internal projection-only (\texttt{4g}) differs by +13.41\,pp (29:7 discordant, exact McNemar $p=0.0003$); \texttt{4d} vs matched importance regularization (\texttt{4f}) has $p=0.1078$. The exploratory four-arm interaction $I = \texttt{4d} - \texttt{4f} - \texttt{4g} + \texttt{4a}$ is +6.10\,pp (approx. 95\% CI [-1.23, +13.43]\,pp, task-level signed-rank $p=0.1435$). Optimizer state precision differs across arms: \texttt{4a/4c/4d/4e/4g} used native \texttt{torch.optim.AdamW}, whereas \texttt{4f/4h/4i} used \texttt{PagedAdamW8bit}; therefore \texttt{4d vs 4g} is optimizer-matched while the four-arm interaction includes \texttt{4f}. Strong importance regularization (\texttt{4i}) leads single-round HumanEval ($113/164$) and OSS-53 Micro NLL ($1.4871$) at reduced GSM8K ($76/100$), higher last-four SFT loss ($0.868$ vs $0.336$ for \texttt{4d}), and weaker DPO-7 margin ($+0.156$, $5/7$). Bold marks the best value (including ties) among trained arms in the HE-164, $\Delta$ Base, GSM-100, and OSS Micro columns only.}
+\label{tab:component-r1-llama-bf16}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lcccccccc}
+\toprule
+Method / Arm & HE-164 (\%) & $\Delta$ Base & GSM & OSS Micro & DPO-7 (W) & $\sum\|B_\ell\|_F$ & Raw Leak & $p$ vs 4d \\
+\midrule
+Untrained Base & 113/164 (68.90\%) & +0.00\,pp & 81/100 & 1.5728 & +0.022 (4/7) & -- & -- & 0.2632 \\
+Naive SFT+DPO (\texttt{4a}, AdamW) & 86/164 (52.44\%) & -16.46\,pp & 77/100 & 1.7226 & +0.948 (7/7) & -- & -- & 0.0008 \\
+Shrink+Clamp $0.85$ (\texttt{4c}, AdamW) & 98/164 (59.76\%) & -9.15\,pp & 78/100 & 1.5182 & +0.643 (7/7) & 85.74 & 88.9\% & 0.0636 \\
+Internal Ortho Proj Only (\texttt{4g}, AdamW) & 85/164 (51.83\%) & -17.07\,pp & 75/100 & 1.7457 & +0.987 (7/7) & 99.85 & $1.89\times 10^{-8}$ & 0.0003 \\
+Teacher-Forced Fwd-KL (\texttt{4h}, 8-bit) & 102/164 (62.20\%) & -6.71\,pp & 73/100 & 1.5262 & +0.820 (7/7) & 98.41 & 88.9\% & 0.4583 \\
+Diag. Importance ($1\times$, \texttt{4f}, 8-bit) & 98/164 (59.76\%) & -9.15\,pp & 76/100 & 1.6837 & +0.626 (7/7) & 57.10 & 84.6\% & 0.1078 \\
+Strong Diag. Importance ($10\times$, \texttt{4i}, 8-bit) & \textbf{113/164 (68.90\%)} & \textbf{+0.00\,pp} & 76/100 & \textbf{1.4871} & +0.156 (5/7) & 21.84 & 78.0\% & 0.3075 \\
+\textsc{WONM v3} Clamp $1.00$ (\texttt{4e}, AdamW) & 106/164 (64.63\%) & -4.27\,pp & 76/100 & 1.5707 & +0.456 (7/7) & 56.16 & $4.23\times 10^{-7}$ & 1.0000 \\
+\textsc{WONM v3} Unclamped $1.00$ (\texttt{4d}, AdamW) & 107/164 (65.24\%) & -3.66\,pp & \textbf{84/100} & 1.6756 & +0.602 (7/7) & 56.16 & $4.23\times 10^{-7}$ & -- \\
+\bottomrule
+\end{tabular}}
+\end{table*}
+
+\begin{table*}[t]
+\centering
+\caption{Component unbundling and continual-learning baselines on \texttt{Qwen/Qwen3-8B} (QK-Norm family, NF4, seed~42, \texttt{PagedAdamW8bit}, $lr=2\times 10^{-4}$, 40 steps). Pairwise \textsc{WONM v3} (\texttt{4d}) vs internal projection-only (\texttt{4g}) differs by +1.22\,pp (9:7 discordant, exact McNemar $p=0.8036$); \texttt{4d} vs matched importance regularization (\texttt{4f}) has $p=0.1797$. The exploratory four-arm interaction $I = \texttt{4d} - \texttt{4f} - \texttt{4g} + \texttt{4a}$ is -1.22\,pp (approx. 95\% CI [-7.78, +5.34]\,pp, task-level signed-rank $p=0.8561$). Observed interaction signs vary across checkpoints while intervals span both directions. Clamped \texttt{4e} leads HumanEval ($133/164$), \texttt{4b} leads GSM8K ($98/100$), and \texttt{4i} leads OSS-53 Micro NLL ($1.1592$). Bold marks the best value (including ties) among trained arms in the HE-164, $\Delta$ Base, GSM-100, and OSS Micro columns only.}
+\label{tab:component-qwen3-8b-nf4}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lcccccccc}
+\toprule
+Method / Arm & HE-164 (\%) & $\Delta$ Base & GSM & OSS Micro & DPO-7 (W) & $\sum\|B_\ell\|_F$ & Raw Leak & $p$ vs 4d \\
+\midrule
+Untrained Base & 129/164 (78.66\%) & +0.00\,pp & 93/100 & 1.4910 & -0.003 (3/7) & -- & -- & 0.5078 \\
+Naive SFT+DPO (\texttt{4a}) & 123/164 (75.00\%) & -3.66\,pp & 95/100 & 1.4513 & +0.683 (7/7) & -- & -- & 0.0784 \\
+Shrink+Clamp $0.85$ (\texttt{4c}) & 123/164 (75.00\%) & -3.66\,pp & 93/100 & 1.1831 & +0.332 (6/7) & 96.62 & 86.8\% & 0.0352 \\
+Internal Ortho Proj Only (\texttt{4g}) & 130/164 (79.27\%) & +0.61\,pp & 95/100 & 1.3761 & +0.589 (7/7) & 113.02 & $1.86\times 10^{-8}$ & 0.8036 \\
+Teacher-Forced Fwd-KL ($\beta=0.10$, \texttt{4h}) & 124/164 (75.61\%) & -3.05\,pp & 92/100 & 1.2649 & +0.559 (7/7) & 113.14 & 86.8\% & 0.2005 \\
+Diag. Importance ($1\times$, \texttt{4f}) & 127/164 (77.44\%) & -1.22\,pp & 95/100 & 1.1804 & +0.221 (5/7) & 57.37 & 80.6\% & 0.1797 \\
+Strong Diag. Importance ($10\times$, \texttt{4i}) & 128/164 (78.05\%) & -0.61\,pp & 96/100 & \textbf{1.1592} & +0.094 (5/7) & 34.59 & 83.3\% & 0.3438 \\
+\textsc{WONM v3} $0.85$+Clamp (\texttt{4b}) & 131/164 (79.88\%) & +1.22\,pp & \textbf{98/100} & 1.2561 & +0.124 (5/7) & 44.70 & $6.68\times 10^{-7}$ & 1.0000 \\
+\textsc{WONM v3} Clamp $1.00$ (\texttt{4e}) & \textbf{133/164 (81.10\%)} & \textbf{+2.44\,pp} & 95/100 & 1.2172 & +0.146 (5/7) & 52.62 & $4.87\times 10^{-7}$ & 1.0000 \\
+\textsc{WONM v3} Unclamped $1.00$ (\texttt{4d}) & 132/164 (80.49\%) & +1.83\,pp & 97/100 & 1.1649 & +0.164 (5/7) & 53.22 & $4.87\times 10^{-7}$ & -- \\
+\bottomrule
+\end{tabular}}
+\end{table*}
+
+\begin{table*}[t]
+\centering
+\caption{Four-model seed-42 component panel ($36$ arm receipts across \texttt{R1-Llama-8B} NF4, \texttt{R1-Qwen-7B} NF4, \texttt{Qwen3-8B} NF4, and \texttt{Qwen3-4B} BF16; $656$ HumanEval and $400$ GSM8K evaluations sharing $164$ and $100$ underlying items). HumanEval $p$-values compare each arm against \texttt{4d}, leading with task-level exact Wilcoxon signed-rank tests over per-task sums across the four models ($n=164$); pooled McNemar $p$-values are descriptive sensitivity checks. Non-QK (two R1 distills) vs QK-Norm (two Qwen3 models) is an exploratory family-based grouping confounded with distillation, lineage, scale, and precision. The four-model panel interaction $I = \texttt{4d} - \texttt{4f} - \texttt{4g} + \texttt{4a}$ is +1.68\,pp (task-level signed-rank $p=0.2755$). Strong importance regularization (\texttt{4i}) ties \texttt{4d} on HumanEval ($473/656$) and leads mean OSS-53 Micro NLL ($1.3896$ vs $1.4708$), with weaker in-sample DPO-7 margin ($+0.133$ vs $+0.353$). Bold marks the best value (including ties) among trained arms in the All-4 HE, GSM, and OSS columns only.}
+\label{tab:component-4model-panel}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lcccccccc}
+\toprule
+Method / Arm & All-4 HE & NQK / QK & GSM & OSS & DPO-7 & $\sum\|B\|_F$ & SR $p$ (4d) & Pool $p$ \\
+\midrule
+Untrained Base & 470/656 (71.65\%) & 66.16 / 77.13\% & 346/400 & 1.7302 & -0.008 & -- & 0.6592 & 0.8126 \\
+Naive SFT+DPO (\texttt{4a}) & 439/656 (66.92\%) & 58.23 / 75.61\% & 348/400 & 1.6851 & +0.882 & -- & 0.0081 & 0.0045 \\
+Shrink+Clamp $0.85$ (\texttt{4c}) & 435/656 (66.31\%) & 57.32 / 75.30\% & 346/400 & 1.4371 & +0.508 & 87.4 & 0.0001 & $7.66\times 10^{-5}$ \\
+Internal Ortho Proj Only (\texttt{4g}) & 444/656 (67.68\%) & 57.32 / 78.05\% & 346/400 & 1.6460 & +0.805 & 102.7 & 0.0042 & 0.0065 \\
+Teacher-Forced Fwd-KL (\texttt{4h}) & 452/656 (68.90\%) & 62.80 / 75.00\% & 343/400 & 1.4921 & +0.745 & 102.2 & 0.0573 & 0.0709 \\
+Diag. Importance ($1\times$, \texttt{4f}) & 457/656 (69.66\%) & 64.63 / 74.70\% & \textbf{351/400} & 1.4970 & +0.431 & 59.6 & 0.0594 & 0.0846 \\
+Strong Diag. Importance ($10\times$, \texttt{4i}) & \textbf{473/656 (72.10\%)} & 67.38 / 76.83\% & 347/400 & \textbf{1.3896} & +0.133 & 30.6 & 1.0000 & 1.0000 \\
+\textsc{WONM v3} $0.85$+Clamp (\texttt{4b}) & 471/656 (71.80\%) & 66.16 / 77.44\% & \textbf{351/400} & 1.4915 & +0.238 & 47.9 & 0.7255 & 0.8974 \\
+\textsc{WONM v3} Unclamped $1.00$ (\texttt{4d}) & \textbf{473/656 (72.10\%)} & 66.46 / 77.74\% & \textbf{351/400} & 1.4708 & +0.353 & 57.0 & -- & -- \\
+\bottomrule
+\end{tabular}}
+\end{table*}
+
+\begin{table*}[t]
+\centering
+\caption{Seed-42 $2\times 2$ consolidation factorial across four models ($lr=2\times 10^{-4}$, 40 steps), separating training package (\textsc{WONM v3} vs Naive) from bundled consolidation ($0.85$ scaling + drift clamping: \texttt{4b, 4c} vs unclamped $1.00$: \texttt{4d, 4a}). Column `2x2 Int.' reports $(4\text{b}-4\text{c})-(4\text{d}-4\text{a})$ on HumanEval-164. Contrast \texttt{4d - 4c} compares complete configurations (changing training method, scale, and clamping), showing both HumanEval (exact McNemar $p$) and equal-task OSS-53 Macro NLL (exact signed-rank $p$). Columns \texttt{4e - 4d} isolate enabling both consolidation caps ($0.03$ relative drift cap and $1.0$ absolute cap) on an identical pre-consolidation trained state: only the nonzero-anchor cap binds on \texttt{R1-Llama-8B} ($0$ zero-anchor clamps), whereas $5$, $3$, and $2$ zero-anchor tensors are also clamped on \texttt{R1-Qwen-7B}, \texttt{Qwen3-8B}, and \texttt{Qwen3-4B} respectively. Bold marks the highest HumanEval score among the five trained arms (\texttt{4a--4e}) per row.}
+\label{tab:causal-disentanglement}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lccccccc}
+\toprule
+Model (Quant) & 0 / 4a / 4c HE & 4b / 4d / 4e HE & 2x2 Int. & 4d-4c HE ($p$) & 4d-4c OSS ($p$) & 4e-4d HE & 4e-4d OSS \\
+\midrule
+Qwen3-4B (BF16) & 75.61 / \textbf{76.22} / 75.61 & 75.00 / 75.00 / 75.00 & +0.61\,pp & -0.61\,pp (1.0000) & -0.0465 ($6.66\times 10^{-16}$) & +0.00\,pp & +0.0568 \\
+R1-Qwen-7B (NF4) & 70.73 / 64.63 / 62.20 & \textbf{69.51} / 67.68 / 68.29 & +4.27\,pp & +5.49\,pp (0.1496) & +0.0446 ($6.82\times 10^{-14}$) & +0.61\,pp & -0.0161 \\
+Qwen3-8B (NF4) & 78.66 / 75.00 / 75.00 & 79.88 / 80.49 / \textbf{81.10} & -0.61\,pp & +5.49\,pp (0.0352) & -0.0182 ($3.02\times 10^{-8}$) & +0.61\,pp & +0.0600 \\
+R1-Llama-8B (NF4) & 61.59 / 51.83 / 52.44 & 62.80 / \textbf{65.24} / 61.59 & -3.05\,pp & +12.80\,pp (0.0002) & +0.1702 ($2.22\times 10^{-16}$) & -3.66\,pp & -0.1021 \\
+\bottomrule
+\end{tabular}}
+\end{table*}
+
+\begin{table*}[t]
+\centering
+\caption{Three-seed NF4 sequential continual learning (\texttt{R1: Go} [21 SFT + 7 DPO] $\to$ \texttt{R2: C/C++} [11 SFT] $\to$ \texttt{R3: Python/JS} [8 SFT]; $30$ steps/round $=90$ cumulative steps, $lr=2\times 10^{-4}$, \texttt{DeepSeek-R1-Distill-Llama-8B} NF4, $\text{seeds}=\{42,43,44\}$). The top reference row ($R_0$) reuses the separate single-round untrained base receipt ($/164$ HE and $/100$ GSM, explicitly distinguished from the 3-seed $/492$ and $/300$ totals); sequential GSM8K is evaluated at $R_3$ only ($R_1, R_2$ null). Column `R3 Go' reports $R_3$ micro NLL on the $R_1$ Go slice. HumanEval $p$-values compare each trained arm against \textsc{WONM v3}, leading with task-level exact Wilcoxon signed-rank $p$-values ($n=164$) with descriptive pooled McNemar $p$-values ($n=492$) in parentheses. \textsc{WONM v3} leads trained comparators on $3/3$ seeds for R3 HumanEval ($61.59\% \to 60.16\%$), R3 OSS-53 Micro NLL, and $R_3$ NLL on the $R_1$ Go slice, and keeps a larger in-sample DPO-7 margin than $10\times$ Online EWC ($+0.798$ vs $+0.120$, diff $+0.678$), while trailing Naive, Pure Nested Ortho, and EWC on R3 GSM8K ($222/300$ vs $238$, $238$, and $228/300$). Bold marks the best value (including ties) among trained methods in the R3 HE, R3 GSM, R3 OSS, and R3 Go columns only. Subspace diagnostics appear in Table~\ref{tab:seq3-subspace}.}
+\label{tab:seq3-llama-nf4}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lccccccc}
+\toprule
+Method & R3 HE & R3 HE (\%) & R3 GSM & R3 OSS & R3 Go & DPO R1$\to$R3 & SR $p$ vs WONM (Pool) \\
+\midrule
+Single-round Base ref. ($R_0$, $n=1$) & 101/164 & 61.59\% & 77/100 & 1.6085 & -- & +0.029 & -- \\
+\midrule
+Naive AdamW (Sequential) & 265/492 & $53.86 \pm 3.47\%$ & \textbf{238/300} & $2.3885 \pm 0.0906$ & $2.3002 \pm 0.1014$ & +1.04$\to$+0.96 & 0.0271 (0.0039) \\
+Pure Nested Ortho (No Fisher) & 283/492 & $57.52 \pm 0.93\%$ & \textbf{238/300} & $2.1870 \pm 0.0119$ & $2.1168 \pm 0.0147$ & +1.02$\to$+1.08 & 0.2856 (0.2323) \\
+Online EWC (Strong, $10\times$) & 255/492 & $51.83 \pm 5.59\%$ & 228/300 & $2.3392 \pm 0.0603$ & $2.2833 \pm 0.0621$ & +0.20$\to$+0.12 & 0.0062 (0.0003) \\
+\textsc{WONM v3} (Nested $Q^{(t)}$ + Fisher) & \textbf{296/492} & $\mathbf{60.16 \pm 1.96\%}$ & 222/300 & $\mathbf{1.9810 \pm 0.0124}$ & $\mathbf{1.9314 \pm 0.0218}$ & +0.68$\to$+0.80 & -- \\
+\bottomrule
+\end{tabular}}
+\end{table*}
+
+\begin{table*}[t]
+\centering
+\caption{Single-seed pure-BF16 three-round sequential continual learning (90 cumulative steps, seed~42). Each panel's $R_0$ row reuses its separate single-round untrained base receipt as reference (hence `--' in `R1/R2 HE'). Column `R3 Go' reports $R_3$ micro NLL on the $R_1$ Go slice; GSM8K is evaluated at $R_3$ only ($R_1, R_2$ null). Panel~A (\texttt{R1-Llama-8B} BF16): \textsc{WONM v3} leads trained comparators on R3 HumanEval ($68.90\% \to 62.20\%$, below base), R3 GSM8K ($78/100$), R3 OSS-53 Micro NLL ($1.9626$), and $R_3$ NLL on the $R_1$ Go slice ($1.9188$), whereas Pure Nested Ortho has higher in-sample DPO-7 margin ($+1.06$ vs $+0.79$). Panel~B (\texttt{Qwen3-4B} BF16): Pure Nested Ortho leads R3 HumanEval ($129/164$ vs $119/164$ for \textsc{WONM v3}, exact McNemar $p=0.0755$), Strong EWC leads R3 OSS-53 Micro NLL ($1.5369$ vs $1.5856$) and ties GSM8K ($95/100$). Bold marks the best value (including ties) among trained methods in the R3 HE, R3 GSM, R3 OSS, and R3 Go columns only.}
+\label{tab:seq3-bf16-perf}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lccccccc}
+\toprule
+Method & R1/R2 HE & R3 HE (/164) & R3 GSM & R3 OSS & R3 Go & DPO R1$\to$R3 & $p$ vs WONM \\
+\midrule
+\multicolumn{8}{l}{\textit{Panel A: DeepSeek-R1-Distill-Llama-8B Pure BF16 (Colab L4, seed 42)}} \\
+Single-round Base ref. ($R_0$) & -- & 113/164 (68.90\%) & 81/100 & 1.5728 & -- & +0.022 & -- \\
+Naive AdamW (Sequential) & 89 / 93 & 90/164 (54.88\%) & 74/100 & 2.3089 & 2.2522 & +1.06$\to$+1.03 & 0.0652 \\
+Pure Nested Ortho (No Fisher) & 87 / 94 & 93/164 (56.71\%) & 76/100 & 2.1439 & 2.1008 & +1.05$\to$+1.06 & 0.1496 \\
+Online EWC (Strong, $10\times$) & 107 / 89 & 85/164 (51.83\%) & 70/100 & 2.2674 & 2.1949 & +0.17$\to$+0.09 & 0.0076 \\
+\textsc{WONM v3} (Nested $Q^{(t)}$ + Fisher) & 106 / 98 & \textbf{102/164 (62.20\%)} & \textbf{78/100} & \textbf{1.9626} & \textbf{1.9188} & +0.66$\to$+0.79 & -- \\
+\midrule
+\multicolumn{8}{l}{\textit{Panel B: Qwen/Qwen3-4B Pure BF16 (QK-Norm, seed 42; counterexample where projection-only leads HE)}} \\
+Single-round Base ref. ($R_0$) & -- & 124/164 (75.61\%) & 93/100 & 2.0479 & -- & -0.082 & -- \\
+Naive AdamW (Sequential) & 121 / 120 & 110/164 (67.07\%) & 91/100 & 2.0769 & 1.9884 & +0.68$\to$+0.69 & 0.1360 \\
+Pure Nested Ortho (No Fisher) & 128 / 123 & \textbf{129/164 (78.66\%)} & 94/100 & 1.6531 & 1.5516 & +0.62$\to$+0.69 & 0.0755 \\
+Online EWC (Strong, $10\times$) & 122 / 125 & 116/164 (70.73\%) & \textbf{95/100} & \textbf{1.5369} & \textbf{1.4551} & +0.22$\to$+0.32 & 0.6776 \\
+\textsc{WONM v3} (Nested $Q^{(t)}$ + Fisher) & 121 / 125 & 119/164 (72.56\%) & \textbf{95/100} & 1.5856 & 1.4804 & +0.33$\to$+0.52 & -- \\
+\bottomrule
+\end{tabular}}
+\end{table*}
+
+\begin{table*}[t]
+\centering
+\caption{Numerical check of factor-level protected-subspace residuals and nested basis accuracy after Round~3 across all three sequential cohorts ($224$ LoRA-$A$ + $224$ LoRA-$B$ tensors on \texttt{R1-Llama-8B}; $252$ LoRA-$A$ + $252$ LoRA-$B$ tensors on \texttt{Qwen3-4B}). Residuals are measured relative to the corresponding anchor checkpoints: $W_0$ for $Q_{\mathrm{cal}}$, $W_1$ (post-Round~1) for $Q_{R1}$, and $W_2$ (post-Round~2) for $Q_{R2}$. Across all five nested \textsc{WONM v3} runs, maximum basis orthogonality error is $1.54\times 10^{-14}$ and maximum prior-basis inclusion error is $1.54\times 10^{-14}$ (both $\le 1.55\times 10^{-14}$); the same nested basis construction audits leakage on unprojected arms (Naive, EWC). Residuals measure per-tensor factor displacements $\rho_\theta$ (Section~\ref{sec:protocol}), not effective product drift $(BA - B_0 A_0)Q_A$.}
+\label{tab:seq3-subspace}
+\small
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lcccccc}
+\toprule
+Cohort / Method & $\sum\|B_\ell\|_F$ & Max $Q_{\mathrm{cal}}$ (vs $W_0$) & Max $Q_{R1}$ (vs $W_1$) & Max $Q_{R2}$ (vs $W_2$) & Basis Ortho Err & Prev-Incl Err \\
+\midrule
+\multicolumn{7}{l}{\textit{R1-Llama-8B NF4 (3-seed mean norm / worst-case leak)}} \\
+Naive AdamW (Sequential) & 153.0 & 84.4\% & 89.4\% & 92.8\% & $1.39\times 10^{-14}$ & $1.39\times 10^{-14}$ \\
+Pure Nested Ortho (No Fisher) & 164.0 & $2.10\times 10^{-8}$ & $1.28\times 10^{-8}$ & $1.42\times 10^{-8}$ & $1.39\times 10^{-14}$ & $1.39\times 10^{-14}$ \\
+Online EWC (Strong, $10\times$) & 36.0 & 83.3\% & 97.4\% & 97.5\% & $1.39\times 10^{-14}$ & $1.39\times 10^{-14}$ \\
+\textsc{WONM v3} (Nested $Q^{(t)}$ + Fisher) & 80.9 & $4.31\times 10^{-7}$ & $2.13\times 10^{-7}$ & $2.04\times 10^{-7}$ & $1.39\times 10^{-14}$ & $1.39\times 10^{-14}$ \\
+\midrule
+\multicolumn{7}{l}{\textit{R1-Llama-8B Pure BF16 (seed 42)}} \\
+Naive AdamW (Sequential) & 152.2 & 81.3\% & 89.1\% & 92.2\% & $1.37\times 10^{-14}$ & $1.37\times 10^{-14}$ \\
+Pure Nested Ortho (No Fisher) & 162.2 & $2.21\times 10^{-8}$ & $1.23\times 10^{-8}$ & $1.39\times 10^{-8}$ & $1.36\times 10^{-14}$ & $1.36\times 10^{-14}$ \\
+Online EWC (Strong, $10\times$) & 35.8 & 83.3\% & 88.9\% & 91.0\% & $1.36\times 10^{-14}$ & $1.36\times 10^{-14}$ \\
+\textsc{WONM v3} (Nested $Q^{(t)}$ + Fisher) & 81.2 & $4.30\times 10^{-7}$ & $1.93\times 10^{-7}$ & $1.84\times 10^{-7}$ & $1.36\times 10^{-14}$ & $1.36\times 10^{-14}$ \\
+\midrule
+\multicolumn{7}{l}{\textit{Qwen3-4B Pure BF16 (seed 42)}} \\
+Naive AdamW (Sequential) & 158.9 & 83.2\% & 92.3\% & 94.6\% & $1.53\times 10^{-14}$ & $1.53\times 10^{-14}$ \\
+Pure Nested Ortho (No Fisher) & 175.0 & $3.24\times 10^{-8}$ & $1.73\times 10^{-8}$ & $1.59\times 10^{-8}$ & $1.54\times 10^{-14}$ & $1.54\times 10^{-14}$ \\
+Online EWC (Strong, $10\times$) & 58.6 & 79.4\% & 83.1\% & 91.6\% & $1.53\times 10^{-14}$ & $1.53\times 10^{-14}$ \\
+\textsc{WONM v3} (Nested $Q^{(t)}$ + Fisher) & 100.7 & $4.56\times 10^{-7}$ & $2.06\times 10^{-7}$ & $1.80\times 10^{-7}$ & $1.54\times 10^{-14}$ & $1.54\times 10^{-14}$ \\
+\bottomrule
+\end{tabular}}
+\end{table*}
+
+\begin{table*}[t]
+\centering
+\caption{Pure-BF16 scaling validation with native \texttt{torch.optim.AdamW} across dense $8\text{B}$/$14\text{B}$ models (\texttt{R1-Llama-8B} on Colab L4; \texttt{Qwen3-8B/14B} and \texttt{Qwen/Qwen4-35B-A3B} on DGX Spark GB10; dense arms abbreviated \texttt{0/a/c/d/e} for Base/\texttt{4a}/\texttt{4c}/\texttt{4d}/\texttt{4e}, seed~42). Raw displacement residual uses denominator $\|\theta-\theta_0\|_F$ across every row; scale-normalized residual uses denominator $\max(\|\theta-\theta_0\|_F, \|\theta_0\|_F)$ (on 35B, pre-cast residual before float32 storage is $1.10\times 10^{-16}$). At 14B, \texttt{4c} leads HumanEval ($142/164$ vs $136/164$ for \texttt{4d}) while \texttt{4d} attains the lowest OSS-53 Micro NLL ($1.0701$) and highest diff-token accuracy ($76.34\%$); this demonstrates feasibility at scale rather than statistical superiority. *On 35B (Dec~7 candidate, base $150/164$ HE, $97/100$ GSM, eval seed~42), the $1$-item net difference ($149$ vs $148/164$) forces any paired binary table's discordant counts to differ by $1$, giving exact two-sided McNemar $p=1.0000$; this is a binary $\le 1.0$\,pp Docker gate outcome (aggregate-only reports, $0$ ledger rows), not statistical evidence of superiority.}
+\label{tab:bf16-scaling}
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lcccccc}
+\toprule
+Model (BF16, Steps) & Contrast & $\Delta$ HE ($p$) & $\Delta$ GSM & Raw Res. & Scale Res. & Arms (/164) / Gate \\
+\midrule
+R1-Llama-8B (40 st.) & \texttt{4d vs 4a} & +12.80\,pp (0.0008) & +7.0\,pp & $4.23\times 10^{-7}$ & $1.00\times 10^{-8}$ & 0:113, a:86, c:98, d:107, e:106 \\
+Qwen3-8B (40 st.) & \texttt{4d vs 4a} & +6.10\,pp (0.0414) & +5.0\,pp & $6.08\times 10^{-7}$ & $1.03\times 10^{-8}$ & 0:134, a:123, c:134, d:133, e:132 \\
+Qwen3-14B (40 st.) & \texttt{4d vs 4a} & +1.83\,pp (0.5811) & +3.0\,pp & $7.49\times 10^{-7}$ & $1.07\times 10^{-8}$ & 0:137, a:133, c:142, d:136, e:138 \\
+Qwen4-35B-A3B (76 st.) & \textsc{WONM v3} vs Naive & +0.61\,pp (1.0000*) & +0.0\,pp & $2.27\times 10^{-5}$ & $1.21\times 10^{-8}$ & Pass vs Fail (149 vs 148) \\
+\bottomrule
+\end{tabular}}
+\end{table*}

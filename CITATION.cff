@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+title: "Continual Low-Rank Adaptation with Orthogonal Displacement Projection and Diagonal Importance Regularization"
+message: "If you use this formalization, analysis code, or evaluation receipts, please cite this artifact."
+type: software
+authors:
+  - family-names: Ahmed
+    given-names: Mustafa
+    affiliation: Independent Researcher
+    orcid: "https://orcid.org/0009-0006-7874-8328"
+version: "2.1.1"
+date-released: "2026-12-12"
+license: Apache-2.0
+keywords:
+  - continual learning
+  - catastrophic forgetting
+  - low-rank adaptation
+  - orthogonal projection
+  - diagonal importance regularization
+  - Lean 4

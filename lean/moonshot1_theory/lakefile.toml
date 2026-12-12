@@ -1,0 +1,6 @@
+name = "Moonshot1Theory"
+version = "0.1.0"
+defaultTargets = ["Moonshot1Theory"]
+
+[[lean_lib]]
+name = "Moonshot1Theory"
